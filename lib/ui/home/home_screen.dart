@@ -5,6 +5,7 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/place_card.dart';
 import '../../data/repositories/place_repository.dart';
 import '../auth/auth_view_model.dart';
+import '../place/place_details_screen.dart';
 import 'home_view_model.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -127,9 +128,9 @@ class _Body extends StatelessWidget {
       separatorBuilder: (_, _) => const SizedBox(height: 16),
       itemBuilder: (context, i) => PlaceCard(
         place: places[i],
-        onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Place details come next.')),
-        ),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => PlaceDetailsScreen(placeId: places[i].id),
+        )),
       ),
     );
   }

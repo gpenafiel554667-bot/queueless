@@ -11,6 +11,12 @@ class PlaceService {
             (s) => s.docs.map((d) => {'id': d.id, ...d.data()}).toList(),
           );
 
+  Stream<Map<String, dynamic>?> watchPlace(String id) =>
+      _col.doc(id).snapshots().map((d) {
+        final m = d.data();
+        return m == null ? null : {'id': d.id, ...m};
+      });
+
   Future<bool> isEmpty() async => (await _col.limit(1).get()).docs.isEmpty;
 
   Future<void> seed(List<Map<String, dynamic>> places) async {

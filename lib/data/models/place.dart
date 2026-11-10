@@ -7,11 +7,15 @@ class Place {
     required this.isOpen,
     required this.nowServing,
     required this.waitingCount,
+    this.prefix = 'Q',
   });
 
-  final String id, name, address, type, nowServing;
+  final String id, name, address, type, nowServing, prefix;
   final bool isOpen;
   final int waitingCount;
+
+  /// Rough estimate: about 4 minutes per person waiting.
+  int get estimatedMinutes => waitingCount * 4;
 
   factory Place.fromMap(Map<String, dynamic> m) => Place(
         id: m['id'] as String,
@@ -21,5 +25,6 @@ class Place {
         isOpen: (m['isOpen'] ?? false) as bool,
         nowServing: (m['nowServing'] ?? '-') as String,
         waitingCount: ((m['waitingCount'] ?? 0) as num).toInt(),
+        prefix: (m['prefix'] ?? 'Q') as String,
       );
 }

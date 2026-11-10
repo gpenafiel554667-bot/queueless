@@ -10,6 +10,10 @@ class PlaceRepository {
   Stream<List<Place>> watchPlaces() =>
       _service.watchPlaces().map((l) => l.map(Place.fromMap).toList());
 
+  Stream<Place?> watchPlace(String id) => _service
+      .watchPlace(id)
+      .map((m) => m == null ? null : Place.fromMap(m));
+
   Future<Result<void>> seedIfEmpty() async {
     try {
       if (await _service.isEmpty()) await _service.seed(_demo);
