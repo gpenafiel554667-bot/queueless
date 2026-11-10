@@ -1,8 +1,28 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
-import 'core/widgets/ticket_card.dart';
+import 'data/repositories/auth_repository.dart';
+import 'data/repositories/place_repository.dart';
+import 'data/services/auth_service.dart';
+import 'data/services/place_service.dart';
+import 'firebase_options.dart';
+import 'ui/auth/auth_gate.dart';
+import 'ui/auth/auth_view_model.dart';
 
-void main() => runApp(const QueueLessApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  final authRepo = AuthRepository(AuthService());
+  final placeRepo = PlaceRepository(PlaceService());
+  runApp(MultiProvider(
+    providers: [
+      Provider<PlaceRepository>.value(value: placeRepo),
+      ChangeNotifierProvider(create: (_) => AuthViewModel(authRepo)),
+    ],
+    child: const QueueLessApp(),
+  ));
+}
 
 class QueueLessApp extends StatelessWidget {
   const QueueLessApp({super.key});
@@ -12,42 +32,6 @@ class QueueLessApp extends StatelessWidget {
         title: 'QueueLess',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
-        home: const PreviewScreen(),
-      );
-}
-
-class PreviewScreen extends StatelessWidget {
-  const PreviewScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Text('My Queue',
-                    style:
-                        TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 16),
-                TicketCard(
-                  child: Column(children: const [
-                    Text('Your number',
-                        style: TextStyle(color: AppColors.muted)),
-                    SizedBox(height: 8),
-                    QueueNumber('A-026'),
-                    SizedBox(height: 12),
-                    StatusTag('Waiting', AppColors.waitingBg,
-                        AppColors.waitingFg),
-                  ]),
-                ),
-                const Spacer(),
-                FilledButton(
-                    onPressed: () {}, child: const Text('Join Queue')),
-              ],
-            ),
-          ),
-        ),
+        home: const AuthGate(),
       );
 }

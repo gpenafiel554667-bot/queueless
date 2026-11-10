@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "979755024028",
+    "project_id": "queueless-40e1d",
+    "storage_bucket": "queueless-40e1d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:979755024028:android:8e9a034beb658eaeb2b759",
+        "android_client_info": {
+          "package_name": "ph.geonathan.queueless"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "979755024028-im9qqbvjrdtku0h6i8qhahfml9ukiseq.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD_pGCb7w-FoYOiDeKFYdxwQqmxdqm3tmU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "979755024028-im9qqbvjrdtku0h6i8qhahfml9ukiseq.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

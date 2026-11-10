@@ -1,0 +1,136 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/place_card.dart';
+import '../../data/repositories/place_repository.dart';
+import '../auth/auth_view_model.dart';
+import 'home_view_model.dart';
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => ChangeNotifierProvider(
+        create: (c) => HomeViewModel(c.read<PlaceRepository>()),
+        child: const _HomeView(),
+      );
+}
+
+class _HomeView extends StatelessWidget {
+  const _HomeView();
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = context.watch<HomeViewModel>();
+    final auth = context.watch<AuthViewModel>();
+    final name = (auth.user?.displayName ?? '').trim().split(' ').first;
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(children: [
+                Expanded(
+                  child: Text(name.isEmpty ? 'Hi there' : 'Hi, $name',
+                      style: const TextStyle(
+                          fontSize: 26, fontWeight: FontWeight.w700)),
+                ),
+                IconButton(
+                  tooltip: 'Log out',
+                  onPressed: auth.signOut,
+                  icon: const Icon(Icons.logout),
+                ),
+              ]),
+              const SizedBox(height: 16),
+              TextField(
+                onChanged: vm.setQuery,
+                decoration: InputDecoration(
+                  hintText: 'Search places',
+                  prefixIcon: const Icon(Icons.search),
+                  filled: true,
+                  fillColor: Colors.white,
+                  contentPadding: const EdgeInsets.symmetric(vertical: 16),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide:
+                        const BorderSide(color: Color(0xFFD5DBE8), width: 1.5),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide:
+                        const BorderSide(color: AppColors.blue, width: 2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final f in HomeViewModel.filters)
+                  ChoiceChip(
+                    label: Text(f),
+                    selected: vm.filter == f,
+                    showCheckmark: false,
+                    selectedColor: AppColors.blue,
+                    backgroundColor: const Color(0xFFE8EBF1),
+                    labelStyle: TextStyle(
+                      color: vm.filter == f ? Colors.white : AppColors.doneFg,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    side: BorderSide.none,
+                    shape: const StadiumBorder(),
+                    onSelected: (_) => vm.setFilter(f),
+                  ),
+              ]),
+              const SizedBox(height: 16),
+              Expanded(child: _Body(vm: vm)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Body extends StatelessWidget {
+  const _Body({required this.vm});
+  final HomeViewModel vm;
+
+  @override
+  Widget build(BuildContext context) {
+    if (vm.loading) {
+      return ListView.separated(
+        itemCount: 3,
+        separatorBuilder: (_, _) => const SizedBox(height: 16),
+        itemBuilder: (_, _) => Container(
+          height: 104,
+          decoration: BoxDecoration(
+            color: const Color(0xFFE8EBF1),
+            borderRadius: BorderRadius.circular(20),
+          ),
+        ),
+      );
+    }
+    if (vm.error != null) {
+      return EmptyState(title: 'Something went wrong', message: vm.error!);
+    }
+    final places = vm.places;
+    if (places.isEmpty) {
+      return const EmptyState(
+          title: 'No places found',
+          message: 'Try another word or clear the filter.');
+    }
+    return ListView.separated(
+      padding: const EdgeInsets.only(bottom: 24),
+      itemCount: places.length,
+      separatorBuilder: (_, _) => const SizedBox(height: 16),
+      itemBuilder: (context, i) => PlaceCard(
+        place: places[i],
+        onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Place details come next.')),
+        ),
+      ),
+    );
+  }
+}
