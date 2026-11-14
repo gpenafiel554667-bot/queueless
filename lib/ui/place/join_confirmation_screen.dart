@@ -4,6 +4,8 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/ticket_card.dart';
 import '../../data/models/ticket.dart';
+import 'package:provider/provider.dart';
+import '../user/user_tab_state.dart';
 
 class JoinConfirmationScreen extends StatelessWidget {
   const JoinConfirmationScreen({super.key, required this.ticket});
@@ -45,9 +47,19 @@ class JoinConfirmationScreen extends StatelessWidget {
                 style: TextStyle(color: AppColors.muted, fontSize: 13),
               ),
               const Spacer(),
-              FilledButton(
-                onPressed: () =>
-                    Navigator.of(context).popUntil((r) => r.isFirst),
+                           FilledButton(
+                onPressed: () {
+                  context.read<UserTabState>().go(1);
+                  Navigator.of(context).popUntil((r) => r.isFirst);
+                },
+                child: const Text('Track my queue'),
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () {
+                  context.read<UserTabState>().go(0);
+                  Navigator.of(context).popUntil((r) => r.isFirst);
+                },
                 child: const Text('Back to places'),
               ),
             ],
