@@ -2,9 +2,11 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'core/theme/app_theme.dart';
+import 'data/repositories/admin_repository.dart';
 import 'data/repositories/auth_repository.dart';
 import 'data/repositories/place_repository.dart';
 import 'data/repositories/queue_repository.dart';
+import 'data/services/admin_service.dart';
 import 'data/services/auth_service.dart';
 import 'data/services/place_service.dart';
 import 'data/services/queue_service.dart';
@@ -19,12 +21,14 @@ Future<void> main() async {
   final authRepo = AuthRepository(AuthService());
   final placeRepo = PlaceRepository(PlaceService());
   final queueRepo = QueueRepository(QueueService());
+  final adminRepo = AdminRepository(AdminService());
   runApp(MultiProvider(
     providers: [
       Provider<PlaceRepository>.value(value: placeRepo),
       Provider<QueueRepository>.value(value: queueRepo),
+      Provider<AdminRepository>.value(value: adminRepo),
       ChangeNotifierProvider(create: (_) => AuthViewModel(authRepo)),
-            ChangeNotifierProvider(create: (_) => UserTabState()),
+      ChangeNotifierProvider(create: (_) => UserTabState()),
     ],
     child: const QueueLessApp(),
   ));

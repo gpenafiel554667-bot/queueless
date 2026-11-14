@@ -1,8 +1,8 @@
-
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/app_exception.dart';
+import '../models/place.dart';
 
 class QueueService {
   QueueService({FirebaseFirestore? db, FirebaseAuth? auth})
@@ -82,9 +82,14 @@ class QueueService {
         'joinedAt': FieldValue.serverTimestamp()
       });
 
+      final today = Place.dayKey(DateTime.now());
+      final sameDay = place['statsDate'] == today;
+
       tx.update(placeRef, {
         'lastSeq': seq,
         'waitingCount': FieldValue.increment(1),
+        'statsDate': today,
+        'todayCount': sameDay ? FieldValue.increment(1) : 1,
       });
 
       tx.set(
@@ -196,6 +201,12 @@ class QueueService {
         tx.update(
             _db.collection('places').doc(t['placeId'] as String),
             {'waitingCount': FieldValue.increment(-1)});
+      }
+
+      if (status == 'called') {
+        tx.update(
+            _db.collection('places').doc(t['placeId'] as String),
+            {'currentTicketId': FieldValue.delete()});
       }
 
       tx.update(_db.collection('users').doc(user.uid), {

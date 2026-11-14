@@ -55,8 +55,12 @@ class MyQueueViewModel extends ChangeNotifier {
   int get peopleAhead {
     final t = _ticket;
     if (t == null || t.status != TicketStatus.waiting) return 0;
-    return _waiting.where((w) => w.seq < t.seq).length;
+    return _waiting.where((w) => w.id != t.id && _before(w, t)).length;
   }
+
+  /// Same order the admin uses: priority first, then ticket number.
+  bool _before(Ticket a, Ticket b) =>
+      a.priority != b.priority ? a.priority : a.seq < b.seq;
 
   void _onTicket(Ticket? t) {
     final oldPlace = _ticket?.placeId;

@@ -1,0 +1,170 @@
+// ignore_for_file: prefer_initializing_formals
+import 'dart:async';
+import 'package:flutter/foundation.dart';
+import '../../core/app_exception.dart';
+import '../../core/command.dart';
+import '../../core/result.dart';
+import '../../data/models/place.dart';
+import '../../data/models/ticket.dart';
+import '../../data/repositories/admin_repository.dart';
+import '../../data/repositories/place_repository.dart';
+
+class AdminViewModel extends ChangeNotifier {
+  AdminViewModel({
+    required AdminRepository admin,
+    required PlaceRepository places,
+  })  : _admin = admin,
+        _places = places {
+    callNext = Command0<void>(_callNext);
+    finishCurrent = Command0<void>(() => _closeCurrent(TicketStatus.done));
+    skipCurrent = Command0<void>(() => _closeCurrent(TicketStatus.skipped));
+    removeCurrent = Command0<void>(() => _closeCurrent(TicketStatus.removed));
+    removeTicket = Command1<void, Ticket>((t) {
+      final id = _selectedId;
+      if (id == null) {
+        return Future.value(
+            const Failure<void>(AppException('No place selected.')));
+      }
+      return _admin.close(id, t.id, TicketStatus.removed);
+    });
+    setOpen = Command1<void, bool>(_setOpen);
+
+    _listSub = _places.watchPlaces().listen(
+      (list) {
+        _allPlaces = list;
+        _loading = false;
+        _error = null;
+        if (_selectedId == null && list.isNotEmpty) {
+          select(list.first.id);
+        } else {
+          notifyListeners();
+        }
+      },
+      onError: (_) {
+        _loading = false;
+        _error = 'Could not load places. Check your internet.';
+        notifyListeners();
+      },
+    );
+  }
+
+  final AdminRepository _admin;
+  final PlaceRepository _places;
+
+  late final Command0<void> callNext;
+  late final Command0<void> finishCurrent;
+  late final Command0<void> skipCurrent;
+  late final Command0<void> removeCurrent;
+  late final Command1<void, Ticket> removeTicket;
+  late final Command1<void, bool> setOpen;
+
+  StreamSubscription<List<Place>>? _listSub;
+  StreamSubscription<Place?>? _placeSub;
+  StreamSubscription<List<Ticket>>? _ticketSub;
+
+  List<Place> _allPlaces = [];
+  String? _selectedId;
+  Place? _place;
+  List<Ticket> _tickets = [];
+  bool _loading = true;
+  String? _error;
+
+  List<Place> get places => _allPlaces;
+  String? get selectedId => _selectedId;
+  Place? get place => _place;
+  bool get loading => _loading;
+  String? get error => _error;
+
+  /// The ticket being served now (status called), if any.
+  Ticket? get current {
+    for (final t in _tickets) {
+      if (t.status == TicketStatus.called) return t;
+    }
+    return null;
+  }
+
+  /// Waiting tickets in calling order: priority first, then ticket number.
+  List<Ticket> get waiting {
+    final l = _tickets.where((t) => t.status == TicketStatus.waiting).toList();
+    l.sort((a, b) {
+      if (a.priority != b.priority) return a.priority ? -1 : 1;
+      return a.seq.compareTo(b.seq);
+    });
+    return l;
+  }
+
+  Ticket? get next {
+    final w = waiting;
+    return w.isEmpty ? null : w.first;
+  }
+
+  int get waitingCount => waiting.length;
+  int get totalToday => _place?.totalToday ?? 0;
+  bool get isEmptyQueue => _tickets.isEmpty;
+  bool get canCallNext => current == null && next != null;
+
+  void select(String id) {
+    _placeSub?.cancel();
+    _ticketSub?.cancel();
+    _selectedId = id;
+    _place = null;
+    _tickets = [];
+    _placeSub = _places.watchPlace(id).listen((p) {
+      _place = p;
+      notifyListeners();
+    }, onError: (_) {});
+    _ticketSub = _admin.watchActive(id).listen((l) {
+      _tickets = l;
+      notifyListeners();
+    }, onError: (_) {
+      _error = 'Could not load the queue. Check your internet.';
+      notifyListeners();
+    });
+    notifyListeners();
+  }
+
+  Future<Result<void>> _callNext() async {
+    final id = _selectedId;
+    final n = next;
+    if (id == null || n == null) {
+      return const Failure<void>(AppException('No one is waiting.'));
+    }
+    if (current != null) {
+      return const Failure<void>(
+          AppException('Finish the current ticket first.'));
+    }
+    return _admin.call(id, n.id);
+  }
+
+  Future<Result<void>> _closeCurrent(TicketStatus status) async {
+    final id = _selectedId;
+    final c = current;
+    if (id == null || c == null) {
+      return const Failure<void>(
+          AppException('There is no ticket being served.'));
+    }
+    return _admin.close(id, c.id, status);
+  }
+
+  Future<Result<void>> _setOpen(bool open) async {
+    final id = _selectedId;
+    if (id == null) {
+      return const Failure<void>(AppException('No place selected.'));
+    }
+    return _admin.setOpen(id, open);
+  }
+
+  @override
+  void dispose() {
+    _listSub?.cancel();
+    _placeSub?.cancel();
+    _ticketSub?.cancel();
+    callNext.dispose();
+    finishCurrent.dispose();
+    skipCurrent.dispose();
+    removeCurrent.dispose();
+    removeTicket.dispose();
+    setOpen.dispose();
+    super.dispose();
+  }
+}
