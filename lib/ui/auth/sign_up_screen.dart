@@ -4,6 +4,7 @@ import '../../core/result.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
 import 'auth_view_model.dart';
+import '../../core/app_info.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -59,6 +60,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   const Text('Create account',
                       style:
                           TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 16),
+                  HintLine(
+                      'This is for customers. Business owners: contact the developer (${AppInfo.developerContact}).'),
                   const SizedBox(height: 24),
                   AppTextField(label: 'Full name', controller: _name),
                   const SizedBox(height: 16),

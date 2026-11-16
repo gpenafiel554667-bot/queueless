@@ -5,6 +5,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
 import 'auth_view_model.dart';
 import 'sign_up_screen.dart';
+import '../../core/app_info.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -70,6 +71,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         MaterialPageRoute(builder: (_) => const SignUpScreen())),
                     child: const Text('Create an account'),
                   ),
+                  const SizedBox(height: 16),
+                  HintLine(
+                      'Business owner? Contact the QueueLess developer (${AppInfo.developerContact}) to get a business account.'),
                 ],
               );
             },

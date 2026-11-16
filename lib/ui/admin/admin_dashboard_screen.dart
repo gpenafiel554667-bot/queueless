@@ -24,7 +24,8 @@ class AdminDashboardScreen extends StatelessWidget {
     } else if (place == null) {
       body = const EmptyState(
           title: 'No place selected',
-          message: 'Add a place in Firestore, then come back.');
+                    message:
+              'No place is assigned to your account. Contact the QueueLess developer.');
     } else {
       body = Column(children: [
         Expanded(

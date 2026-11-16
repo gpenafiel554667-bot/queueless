@@ -27,6 +27,7 @@ class AuthViewModel extends ChangeNotifier {
   AppUser? get user => _user;
   bool get ready => _ready;
   bool get isAdmin => _user?.role == UserRole.admin;
+  bool get isSuperAdmin => _user?.role == UserRole.superAdmin;
 
   late final signIn = Command1<void, (String, String)>(
       (a) => _repo.signIn(a.$1, a.$2));

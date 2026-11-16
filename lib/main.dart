@@ -14,6 +14,8 @@ import 'firebase_options.dart';
 import 'ui/auth/auth_gate.dart';
 import 'ui/auth/auth_view_model.dart';
 import 'ui/user/user_tab_state.dart';
+import 'data/repositories/super_admin_repository.dart';
+import 'data/services/super_admin_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,6 +24,7 @@ Future<void> main() async {
   final placeRepo = PlaceRepository(PlaceService());
   final queueRepo = QueueRepository(QueueService());
   final adminRepo = AdminRepository(AdminService());
+  final superAdminRepo = SuperAdminRepository(SuperAdminService());
   runApp(MultiProvider(
     providers: [
       Provider<PlaceRepository>.value(value: placeRepo),
@@ -29,6 +32,7 @@ Future<void> main() async {
       Provider<AdminRepository>.value(value: adminRepo),
       ChangeNotifierProvider(create: (_) => AuthViewModel(authRepo)),
       ChangeNotifierProvider(create: (_) => UserTabState()),
+      Provider<SuperAdminRepository>.value(value: superAdminRepo),
     ],
     child: const QueueLessApp(),
   ));

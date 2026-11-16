@@ -7,6 +7,7 @@ import 'admin_tab_state.dart';
 import 'admin_view_model.dart';
 import 'manage_queue_screen.dart';
 import 'place_settings_screen.dart';
+import '../auth/auth_view_model.dart';
 
 class AdminShell extends StatelessWidget {
   const AdminShell({super.key});
@@ -18,6 +19,7 @@ class AdminShell extends StatelessWidget {
             create: (c) => AdminViewModel(
               admin: c.read<AdminRepository>(),
               places: c.read<PlaceRepository>(),
+              allowedPlaceIds: c.read<AuthViewModel>().user?.placeIds ?? const [],
             ),
           ),
           ChangeNotifierProvider(create: (_) => AdminTabState()),

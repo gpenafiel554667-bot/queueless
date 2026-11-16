@@ -12,9 +12,12 @@ import '../../data/repositories/place_repository.dart';
 class AdminViewModel extends ChangeNotifier {
   AdminViewModel({
     required AdminRepository admin,
-    required PlaceRepository places,
+     required PlaceRepository places,
+    required List<String> allowedPlaceIds,
   })  : _admin = admin,
-        _places = places {
+        _places = places,
+        _allowed = allowedPlaceIds {
+        
     callNext = Command0<void>(_callNext);
     finishCurrent = Command0<void>(() => _closeCurrent(TicketStatus.done));
     skipCurrent = Command0<void>(() => _closeCurrent(TicketStatus.skipped));
@@ -30,7 +33,8 @@ class AdminViewModel extends ChangeNotifier {
     setOpen = Command1<void, bool>(_setOpen);
 
     _listSub = _places.watchPlaces().listen(
-      (list) {
+           (all) {
+        final list = all.where((p) => _allowed.contains(p.id)).toList();
         _allPlaces = list;
         _loading = false;
         _error = null;
@@ -50,6 +54,7 @@ class AdminViewModel extends ChangeNotifier {
 
   final AdminRepository _admin;
   final PlaceRepository _places;
+  final List<String> _allowed;
 
   late final Command0<void> callNext;
   late final Command0<void> finishCurrent;

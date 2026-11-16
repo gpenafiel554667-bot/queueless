@@ -1,4 +1,4 @@
-enum UserRole { user, admin }
+enum UserRole { user, admin, superAdmin }
 
 class AppUser {
   const AppUser({
@@ -6,15 +6,24 @@ class AppUser {
     required this.email,
     required this.displayName,
     required this.role,
+    this.placeIds = const [],
   });
 
   final String uid, email, displayName;
   final UserRole role;
+  final List<String> placeIds;
 
   factory AppUser.fromMap(String uid, Map<String, dynamic> m) => AppUser(
         uid: uid,
         email: (m['email'] ?? '') as String,
         displayName: (m['displayName'] ?? '') as String,
-        role: m['role'] == 'admin' ? UserRole.admin : UserRole.user,
+        role: switch (m['role']) {
+          'superadmin' => UserRole.superAdmin,
+          'admin' => UserRole.admin,
+          _ => UserRole.user,
+        },
+        placeIds: ((m['placeIds'] ?? const []) as List)
+            .map((e) => e.toString())
+            .toList(),
       );
 }
