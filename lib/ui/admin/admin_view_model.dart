@@ -8,6 +8,7 @@ import '../../data/models/place.dart';
 import '../../data/models/ticket.dart';
 import '../../data/repositories/admin_repository.dart';
 import '../../data/repositories/place_repository.dart';
+import '../../domain/queue_rules.dart';
 
 class AdminViewModel extends ChangeNotifier {
   AdminViewModel({
@@ -89,14 +90,8 @@ class AdminViewModel extends ChangeNotifier {
   }
 
   /// Waiting tickets in calling order: priority first, then ticket number.
-  List<Ticket> get waiting {
-    final l = _tickets.where((t) => t.status == TicketStatus.waiting).toList();
-    l.sort((a, b) {
-      if (a.priority != b.priority) return a.priority ? -1 : 1;
-      return a.seq.compareTo(b.seq);
-    });
-    return l;
-  }
+  List<Ticket> get waiting => QueueRules.sortWaiting(
+      _tickets.where((t) => t.status == TicketStatus.waiting));
 
   Ticket? get next {
     final w = waiting;

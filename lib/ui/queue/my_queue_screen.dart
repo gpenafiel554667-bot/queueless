@@ -170,6 +170,16 @@ class _TicketView extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(child: _Stat('Now serving', vm.nowServing)),
           ]),
+          if (waiting) ...[
+            const SizedBox(height: 12),
+            Text(
+              vm.peopleAhead == 0
+                  ? 'You are next.'
+                  : 'Estimated wait: about ${vm.estimatedMinutes} min',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.muted),
+            ),
+          ],
         ]),
       ),
       const SizedBox(height: 8),

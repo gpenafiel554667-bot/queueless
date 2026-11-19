@@ -7,6 +7,7 @@ import '../../data/models/place.dart';
 import '../../data/models/ticket.dart';
 import '../../data/repositories/place_repository.dart';
 import '../../data/repositories/queue_repository.dart';
+import '../../domain/queue_rules.dart';
 
 class MyQueueViewModel extends ChangeNotifier {
   MyQueueViewModel({
@@ -51,16 +52,14 @@ class MyQueueViewModel extends ChangeNotifier {
 
   bool get isFinished => _ticket != null && !canLeave;
 
-  /// Waiting tickets of the same place with a smaller number than mine.
+  /// Waiting tickets that will be called before mine (see QueueRules).
   int get peopleAhead {
     final t = _ticket;
-    if (t == null || t.status != TicketStatus.waiting) return 0;
-    return _waiting.where((w) => w.id != t.id && _before(w, t)).length;
+    if (t == null) return 0;
+    return QueueRules.peopleAhead(t, _waiting);
   }
 
-  /// Same order the admin uses: priority first, then ticket number.
-  bool _before(Ticket a, Ticket b) =>
-      a.priority != b.priority ? a.priority : a.seq < b.seq;
+  int get estimatedMinutes => QueueRules.estimatedWaitMinutes(peopleAhead);
 
   void _onTicket(Ticket? t) {
     final oldPlace = _ticket?.placeId;
