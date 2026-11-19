@@ -16,6 +16,12 @@ import 'ui/auth/auth_view_model.dart';
 import 'ui/user/user_tab_state.dart';
 import 'data/repositories/super_admin_repository.dart';
 import 'data/services/super_admin_service.dart';
+import 'core/widgets/offline_gate.dart';
+import 'data/repositories/account_repository.dart';
+import 'data/repositories/connectivity_repository.dart';
+import 'data/services/account_service.dart';
+import 'data/services/connectivity_service.dart';
+import 'ui/shared/connectivity_view_model.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -25,6 +31,8 @@ Future<void> main() async {
   final queueRepo = QueueRepository(QueueService());
   final adminRepo = AdminRepository(AdminService());
   final superAdminRepo = SuperAdminRepository(SuperAdminService());
+    final accountRepo = AccountRepository(AccountService());
+  final connectivityRepo = ConnectivityRepository(ConnectivityService());
   runApp(MultiProvider(
     providers: [
       Provider<PlaceRepository>.value(value: placeRepo),
@@ -33,6 +41,9 @@ Future<void> main() async {
       ChangeNotifierProvider(create: (_) => AuthViewModel(authRepo)),
       ChangeNotifierProvider(create: (_) => UserTabState()),
       Provider<SuperAdminRepository>.value(value: superAdminRepo),
+            Provider<AccountRepository>.value(value: accountRepo),
+      ChangeNotifierProvider(
+          create: (_) => ConnectivityViewModel(connectivityRepo)),
     ],
     child: const QueueLessApp(),
   ));
@@ -47,5 +58,7 @@ class QueueLessApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         home: const AuthGate(),
+                builder: (context, child) =>
+            OfflineGate(child: child ?? const SizedBox.shrink()),
       );
 }

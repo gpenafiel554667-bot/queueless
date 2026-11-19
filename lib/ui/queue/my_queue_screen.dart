@@ -6,8 +6,6 @@ import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/ticket_card.dart';
 import '../../data/models/ticket.dart';
-import '../../data/repositories/place_repository.dart';
-import '../../data/repositories/queue_repository.dart';
 import '../user/user_tab_state.dart';
 import 'my_queue_view_model.dart';
 import 'ticket_status_tag.dart';
@@ -16,15 +14,8 @@ class MyQueueScreen extends StatelessWidget {
   const MyQueueScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => ChangeNotifierProvider(
-        create: (c) => MyQueueViewModel(
-          queues: c.read<QueueRepository>(),
-          places: c.read<PlaceRepository>(),
-        ),
-        child: const _View(),
-      );
+  Widget build(BuildContext context) => const _View();
 }
-
 class _View extends StatelessWidget {
   const _View();
 

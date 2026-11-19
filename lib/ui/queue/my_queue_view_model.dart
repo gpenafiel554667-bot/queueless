@@ -1,8 +1,10 @@
+// ignore_for_file: prefer_initializing_formals
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../core/app_exception.dart';
 import '../../core/command.dart';
 import '../../core/result.dart';
+import '../../data/models/app_alert.dart';
 import '../../data/models/place.dart';
 import '../../data/models/ticket.dart';
 import '../../data/repositories/place_repository.dart';
@@ -37,8 +39,23 @@ class MyQueueViewModel extends ChangeNotifier {
   Ticket? _ticket;
   Place? _place;
   List<Ticket> _waiting = [];
+  bool _waitingLoaded = false;
   bool _loading = true;
   String? _error;
+
+  // Alerts (BR-11): sent once per ticket and per event.
+  final _alerts = StreamController<AppAlert>.broadcast();
+  int _alertAhead = 2;
+  String? _alertTicketId;
+  TicketStatus? _lastStatus;
+  bool _sentAlmost = false;
+
+  Stream<AppAlert> get alerts => _alerts.stream;
+  int get alertAhead => _alertAhead;
+  set alertAhead(int v) {
+    _alertAhead = v;
+    _checkAlerts();
+  }
 
   Ticket? get ticket => _ticket;
   bool get loading => _loading;
@@ -70,10 +87,14 @@ class MyQueueViewModel extends ChangeNotifier {
       _cancelPlaceStreams();
       _place = null;
       _waiting = [];
+      _waitingLoaded = false;
     } else if (t.placeId != oldPlace) {
       _cancelPlaceStreams();
+      _waiting = [];
+      _waitingLoaded = false;
       _watchPlace(t.placeId);
     }
+    _checkAlerts();
     notifyListeners();
   }
 
@@ -84,6 +105,8 @@ class MyQueueViewModel extends ChangeNotifier {
     }, onError: (_) {});
     _waitingSub = _queues.watchWaiting(placeId).listen((l) {
       _waiting = l;
+      _waitingLoaded = true;
+      _checkAlerts();
       notifyListeners();
     }, onError: (_) {});
   }
@@ -93,6 +116,64 @@ class MyQueueViewModel extends ChangeNotifier {
     _waitingSub?.cancel();
     _placeSub = null;
     _waitingSub = null;
+  }
+
+  void _emit(AlertKind kind, String title, String message) {
+    if (!_alerts.isClosed) {
+      _alerts.add(AppAlert(kind: kind, title: title, message: message));
+    }
+  }
+
+  void _checkAlerts() {
+    final t = _ticket;
+    if (t == null) {
+      _alertTicketId = null;
+      _lastStatus = null;
+      return;
+    }
+    if (t.id != _alertTicketId) {
+      _alertTicketId = t.id;
+      _sentAlmost = false;
+      _lastStatus = null;
+    }
+
+    if (_lastStatus != t.status) {
+      final first = _lastStatus == null;
+      _lastStatus = t.status;
+      switch (t.status) {
+        case TicketStatus.called:
+          _emit(AlertKind.called, 'It is your turn',
+              'Please go to the counter at ${t.placeName}.');
+        case TicketStatus.done:
+          if (!first) {
+            _emit(AlertKind.done, 'All done',
+                'Thank you for waiting at ${t.placeName}.');
+          }
+        case TicketStatus.skipped:
+          if (!first) {
+            _emit(AlertKind.skipped, 'You were skipped',
+                'You can join the queue again.');
+          }
+        case TicketStatus.waiting:
+        case TicketStatus.removed:
+          break;
+      }
+    }
+
+    // Wait until the line is loaded, so we never alert on an empty guess.
+    if (t.status == TicketStatus.waiting && _waitingLoaded && !_sentAlmost) {
+      final ahead = peopleAhead;
+      if (ahead <= _alertAhead) {
+        _sentAlmost = true;
+        _emit(
+          AlertKind.almost,
+          'Almost your turn',
+          ahead == 0
+              ? 'You are next. Stay close to the counter.'
+              : '$ahead ${ahead == 1 ? 'person is' : 'people are'} ahead of you.',
+        );
+      }
+    }
   }
 
   Future<Result<void>> _leave() async {
@@ -109,6 +190,7 @@ class MyQueueViewModel extends ChangeNotifier {
   void dispose() {
     _ticketSub?.cancel();
     _cancelPlaceStreams();
+    _alerts.close();
     leave.dispose();
     super.dispose();
   }

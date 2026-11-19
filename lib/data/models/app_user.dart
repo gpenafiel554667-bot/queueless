@@ -7,11 +7,15 @@ class AppUser {
     required this.displayName,
     required this.role,
     this.placeIds = const [],
+    this.alertAhead = 2,
   });
 
   final String uid, email, displayName;
   final UserRole role;
   final List<String> placeIds;
+
+  /// Alert me when this many people (or fewer) are ahead of me.
+  final int alertAhead;
 
   factory AppUser.fromMap(String uid, Map<String, dynamic> m) => AppUser(
         uid: uid,
@@ -25,5 +29,7 @@ class AppUser {
         placeIds: ((m['placeIds'] ?? const []) as List)
             .map((e) => e.toString())
             .toList(),
+        alertAhead:
+            ((m['alertAhead'] ?? 2) as num).toInt().clamp(1, 3).toInt(),
       );
 }
