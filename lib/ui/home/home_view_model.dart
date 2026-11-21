@@ -5,7 +5,7 @@ import '../../data/repositories/place_repository.dart';
 
 class HomeViewModel extends ChangeNotifier {
   HomeViewModel(this._repo) {
-    _repo.seedIfEmpty();
+
     _sub = _repo.watchPlaces().listen(
       (p) {
         _all = p;

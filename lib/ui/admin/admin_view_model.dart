@@ -5,6 +5,7 @@ import '../../core/app_exception.dart';
 import '../../core/command.dart';
 import '../../core/result.dart';
 import '../../data/models/place.dart';
+import '../../data/models/place_settings.dart';
 import '../../data/models/ticket.dart';
 import '../../data/repositories/admin_repository.dart';
 import '../../data/repositories/place_repository.dart';
@@ -13,12 +14,11 @@ import '../../domain/queue_rules.dart';
 class AdminViewModel extends ChangeNotifier {
   AdminViewModel({
     required AdminRepository admin,
-     required PlaceRepository places,
+    required PlaceRepository places,
     required List<String> allowedPlaceIds,
   })  : _admin = admin,
         _places = places,
         _allowed = allowedPlaceIds {
-        
     callNext = Command0<void>(_callNext);
     finishCurrent = Command0<void>(() => _closeCurrent(TicketStatus.done));
     skipCurrent = Command0<void>(() => _closeCurrent(TicketStatus.skipped));
@@ -32,9 +32,11 @@ class AdminViewModel extends ChangeNotifier {
       return _admin.close(id, t.id, TicketStatus.removed);
     });
     setOpen = Command1<void, bool>(_setOpen);
+    saveSettings = Command1<void, PlaceSettings>(_saveSettings);
+    closeDay = Command0<void>(_closeDay);
 
     _listSub = _places.watchPlaces().listen(
-           (all) {
+      (all) {
         final list = all.where((p) => _allowed.contains(p.id)).toList();
         _allPlaces = list;
         _loading = false;
@@ -63,6 +65,8 @@ class AdminViewModel extends ChangeNotifier {
   late final Command0<void> removeCurrent;
   late final Command1<void, Ticket> removeTicket;
   late final Command1<void, bool> setOpen;
+  late final Command1<void, PlaceSettings> saveSettings;
+  late final Command0<void> closeDay;
 
   StreamSubscription<List<Place>>? _listSub;
   StreamSubscription<Place?>? _placeSub;
@@ -80,6 +84,7 @@ class AdminViewModel extends ChangeNotifier {
   Place? get place => _place;
   bool get loading => _loading;
   String? get error => _error;
+  bool get suspended => _place?.suspended ?? false;
 
   /// The ticket being served now (status called), if any.
   Ticket? get current {
@@ -89,7 +94,7 @@ class AdminViewModel extends ChangeNotifier {
     return null;
   }
 
-  /// Waiting tickets in calling order: priority first, then ticket number.
+  /// Waiting tickets in calling order (see QueueRules).
   List<Ticket> get waiting => QueueRules.sortWaiting(
       _tickets.where((t) => t.status == TicketStatus.waiting));
 
@@ -101,7 +106,7 @@ class AdminViewModel extends ChangeNotifier {
   int get waitingCount => waiting.length;
   int get totalToday => _place?.totalToday ?? 0;
   bool get isEmptyQueue => _tickets.isEmpty;
-  bool get canCallNext => current == null && next != null;
+  bool get canCallNext => !suspended && current == null && next != null;
 
   void select(String id) {
     _placeSub?.cancel();
@@ -129,6 +134,10 @@ class AdminViewModel extends ChangeNotifier {
     if (id == null || n == null) {
       return const Failure<void>(AppException('No one is waiting.'));
     }
+    if (suspended) {
+      return const Failure<void>(AppException(
+          'This business is suspended. Contact the QueueLess developer.'));
+    }
     if (current != null) {
       return const Failure<void>(
           AppException('Finish the current ticket first.'));
@@ -154,6 +163,25 @@ class AdminViewModel extends ChangeNotifier {
     return _admin.setOpen(id, open);
   }
 
+  Future<Result<void>> _saveSettings(PlaceSettings s) async {
+    final id = _selectedId;
+    if (id == null) {
+      return const Failure<void>(AppException('No place selected.'));
+    }
+    final problem = QueueRules.validateSettings(
+        serviceMinutes: s.serviceMinutes, maxQueue: s.maxQueue);
+    if (problem != null) return Failure<void>(AppException(problem));
+    return _admin.saveSettings(id, s);
+  }
+
+  Future<Result<void>> _closeDay() async {
+    final id = _selectedId;
+    if (id == null) {
+      return const Failure<void>(AppException('No place selected.'));
+    }
+    return _admin.closeDay(id);
+  }
+
   @override
   void dispose() {
     _listSub?.cancel();
@@ -165,6 +193,8 @@ class AdminViewModel extends ChangeNotifier {
     removeCurrent.dispose();
     removeTicket.dispose();
     setOpen.dispose();
+    saveSettings.dispose();
+    closeDay.dispose();
     super.dispose();
   }
 }

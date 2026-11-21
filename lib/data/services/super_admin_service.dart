@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import '../../core/app_exception.dart';
 import '../../core/app_info.dart';
+import '../../domain/queue_rules.dart';
 
 class SuperAdminService {
   SuperAdminService({FirebaseFirestore? db, FirebaseAuth? auth})
@@ -17,6 +18,31 @@ class SuperAdminService {
       .where('role', isEqualTo: 'admin')
       .snapshots()
       .map((s) => s.docs.map((d) => {'id': d.id, ...d.data()}).toList());
+
+  Map<String, dynamic> _placeData({
+    required String name,
+    required String address,
+    required String type,
+    required String prefix,
+    required String createdBy,
+  }) =>
+      {
+        'name': name,
+        'address': address,
+        'type': type,
+        'isOpen': true,
+        'prefix': prefix,
+        'lastSeq': 0,
+        'nowServing': '-',
+        'waitingCount': 0,
+        'todayCount': 0,
+        'serviceMinutes': QueueRules.defaultServiceMinutes,
+        'maxQueue': 0,
+        'priorityEnabled': true,
+        'suspended': false,
+        'createdAt': FieldValue.serverTimestamp(),
+        'createdBy': createdBy,
+      };
 
   /// Creates the owner's login and the place together.
   /// A second temporary Firebase connection is used so the super admin
@@ -49,19 +75,14 @@ class SuperAdminService {
       final userRef = _db.collection('users').doc(cred.user!.uid);
 
       final batch = _db.batch();
-      batch.set(placeRef, {
-        'name': placeName,
-        'address': address,
-        'type': type,
-        'isOpen': true,
-        'prefix': prefix,
-        'lastSeq': 0,
-        'nowServing': '-',
-        'waitingCount': 0,
-        'todayCount': 0,
-        'createdAt': FieldValue.serverTimestamp(),
-        'createdBy': me.uid,
-      });
+      batch.set(
+          placeRef,
+          _placeData(
+              name: placeName,
+              address: address,
+              type: type,
+              prefix: prefix,
+              createdBy: me.uid));
       batch.set(userRef, {
         'displayName': ownerName,
         'email': ownerEmail,
@@ -102,4 +123,43 @@ class SuperAdminService {
       return false;
     }
   }
+
+  /// Another place for an owner who already has an account.
+  Future<void> addPlaceToOwner({
+    required String ownerUid,
+    required String placeName,
+    required String address,
+    required String type,
+    required String prefix,
+  }) async {
+    final me = _auth.currentUser;
+    if (me == null) throw const AppException('Please log in again.');
+
+    final placeRef = _db.collection('places').doc();
+    final batch = _db.batch();
+    batch.set(
+        placeRef,
+        _placeData(
+            name: placeName,
+            address: address,
+            type: type,
+            prefix: prefix,
+            createdBy: me.uid));
+    batch.update(_db.collection('users').doc(ownerUid), {
+      'placeIds': FieldValue.arrayUnion([placeRef.id]),
+    });
+    await batch.commit();
+  }
+
+  Future<void> updatePlace(String placeId,
+          {required String name,
+          required String address,
+          required String type}) =>
+      _db
+          .collection('places')
+          .doc(placeId)
+          .update({'name': name, 'address': address, 'type': type});
+
+  Future<void> setSuspended(String placeId, bool suspended) =>
+      _db.collection('places').doc(placeId).update({'suspended': suspended});
 }

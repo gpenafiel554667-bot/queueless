@@ -76,7 +76,9 @@ class MyQueueViewModel extends ChangeNotifier {
     return QueueRules.peopleAhead(t, _waiting);
   }
 
-  int get estimatedMinutes => QueueRules.estimatedWaitMinutes(peopleAhead);
+  int get estimatedMinutes => QueueRules.estimatedWaitMinutes(peopleAhead,
+      minutesPerPerson:
+          _place?.serviceMinutes ?? QueueRules.defaultServiceMinutes);
 
   void _onTicket(Ticket? t) {
     final oldPlace = _ticket?.placeId;

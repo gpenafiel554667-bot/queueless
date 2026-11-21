@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:queueless/core/result.dart';
 import 'package:queueless/data/models/place.dart';
+import 'package:queueless/data/models/place_settings.dart';
 import 'package:queueless/data/models/ticket.dart';
 import 'package:queueless/data/repositories/admin_repository.dart';
 import 'package:queueless/data/repositories/place_repository.dart';
@@ -53,6 +54,13 @@ class FakeAdminRepository implements AdminRepository {
   @override
   Future<Result<void>> setOpen(String placeId, bool open) async =>
       const Ok<void>(null);
+
+  @override
+  Future<Result<void>> saveSettings(String placeId, PlaceSettings s) async =>
+      const Ok<void>(null);
+
+  @override
+  Future<Result<void>> closeDay(String placeId) async => const Ok<void>(null);
 }
 
 class FakePlaceRepository implements PlaceRepository {
@@ -95,7 +103,11 @@ void main() {
   });
 
   test('the next ticket is the priority customer first', () async {
-    admin.active.add([ticket('a', 1), ticket('b', 2, priority: true), ticket('c', 3)]);
+    admin.active.add([
+      ticket('a', 1),
+      ticket('b', 2, priority: true),
+      ticket('c', 3),
+    ]);
     await settle();
     expect(vm.waiting.map((t) => t.id), ['b', 'a', 'c']);
     expect(vm.next!.id, 'b');

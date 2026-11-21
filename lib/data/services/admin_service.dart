@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../core/app_exception.dart';
+import '../../domain/queue_rules.dart';
+import '../models/place.dart';
 
 class AdminService {
   AdminService({FirebaseFirestore? db, FirebaseAuth? auth})
@@ -27,14 +29,51 @@ class AdminService {
       .snapshots()
       .map((s) => s.docs.map((d) => _ticketMap(d.id, d.data())).toList());
 
+  void _checkManager(Map<String, dynamic>? u, String placeId) {
+    final places =
+        ((u?['placeIds'] ?? const []) as List).map((e) => e.toString());
+    if (u?['role'] != 'admin' || !places.contains(placeId)) {
+      throw const AppException('You can only manage your own business.');
+    }
+  }
+
   /// Soft check in the app. Real protection comes from the Firestore rules.
-  Future<void> _requireAdmin(Transaction tx) async {
+  Future<void> _requireManager(Transaction tx, String placeId) async {
     final uid = _auth.currentUser?.uid;
     if (uid == null) throw const AppException('Please log in again.');
     final snap = await tx.get(_db.collection('users').doc(uid));
-    if (snap.data()?['role'] != 'admin') {
-      throw const AppException('Only admins can do this.');
+    _checkManager(snap.data(), placeId);
+  }
+
+  void _notSuspended(Map<String, dynamic> place) {
+    if (place['suspended'] == true) {
+      throw const AppException(
+          'This business is suspended. Contact the QueueLess developer.');
     }
+  }
+
+  /// Today's numbers for the owner. The counters restart when the date changes.
+  Map<String, dynamic> _stats(
+    Map<String, dynamic> place, {
+    int served = 0,
+    int skipped = 0,
+    int wait = 0,
+    int waitN = 0,
+    int service = 0,
+    int serviceN = 0,
+  }) {
+    final today = Place.dayKey(DateTime.now());
+    final same = place['serveDate'] == today;
+    int cur(String k) => same ? ((place[k] ?? 0) as num).toInt() : 0;
+    return {
+      'serveDate': today,
+      'servedToday': cur('servedToday') + served,
+      'skippedToday': cur('skippedToday') + skipped,
+      'waitTotal': cur('waitTotal') + wait,
+      'waitSamples': cur('waitSamples') + waitN,
+      'serviceTotal': cur('serviceTotal') + service,
+      'serviceSamples': cur('serviceSamples') + serviceN,
+    };
   }
 
   Future<void> callTicket(String placeId, String ticketId) async {
@@ -42,13 +81,14 @@ class AdminService {
     final ticketRef = _db.collection('queues').doc(ticketId);
 
     await _db.runTransaction((tx) async {
-      await _requireAdmin(tx);
+      await _requireManager(tx, placeId);
       final placeSnap = await tx.get(placeRef);
       final ticketSnap = await tx.get(ticketRef);
       final place = placeSnap.data();
       final t = ticketSnap.data();
 
       if (place == null) throw const AppException('This place no longer exists.');
+      _notSuspended(place);
       if (t == null || t['placeId'] != placeId) {
         throw const AppException('This ticket no longer exists.');
       }
@@ -64,6 +104,11 @@ class AdminService {
         }
       }
 
+      final joined = t['joinedAt'];
+      final waited = joined is Timestamp
+          ? QueueRules.minutesBetween(joined.toDate(), DateTime.now())
+          : null;
+
       tx.update(ticketRef, {
         'status': 'called',
         'calledAt': FieldValue.serverTimestamp(),
@@ -72,6 +117,8 @@ class AdminService {
         'nowServing': t['ticketNo'],
         'currentTicketId': ticketId,
         'waitingCount': FieldValue.increment(-1),
+        ..._stats(place,
+            wait: waited ?? 0, waitN: waited == null ? 0 : 1),
       });
     });
   }
@@ -83,9 +130,12 @@ class AdminService {
     final ticketRef = _db.collection('queues').doc(ticketId);
 
     await _db.runTransaction((tx) async {
-      await _requireAdmin(tx);
+      await _requireManager(tx, placeId);
       final ticketSnap = await tx.get(ticketRef);
+      final placeSnap = await tx.get(placeRef);
       final t = ticketSnap.data();
+      final place = placeSnap.data() ?? <String, dynamic>{};
+      _notSuspended(place);
 
       if (t == null || t['placeId'] != placeId) {
         throw const AppException('This ticket no longer exists.');
@@ -105,19 +155,91 @@ class AdminService {
         if (status == 'removed') 'leftBy': 'admin',
       });
 
+      final updates = <String, dynamic>{};
       if (current == 'waiting') {
-        tx.update(placeRef, {'waitingCount': FieldValue.increment(-1)});
+        updates['waitingCount'] = FieldValue.increment(-1);
       } else {
-        tx.update(placeRef, {'currentTicketId': FieldValue.delete()});
+        updates['currentTicketId'] = FieldValue.delete();
+        if (status == 'done') {
+          final calledAt = t['calledAt'];
+          final minutes = calledAt is Timestamp
+              ? QueueRules.minutesBetween(calledAt.toDate(), DateTime.now())
+              : null;
+          updates.addAll(_stats(place,
+              served: 1,
+              service: minutes ?? 0,
+              serviceN: minutes == null ? 0 : 1));
+        } else if (status == 'skipped') {
+          updates.addAll(_stats(place, skipped: 1));
+        }
       }
+      tx.update(placeRef, updates);
     });
   }
 
   Future<void> setOpen(String placeId, bool open) async {
     final placeRef = _db.collection('places').doc(placeId);
     await _db.runTransaction((tx) async {
-      await _requireAdmin(tx);
+      await _requireManager(tx, placeId);
+      final place = (await tx.get(placeRef)).data() ?? <String, dynamic>{};
+      _notSuspended(place);
       tx.update(placeRef, {'isOpen': open});
     });
+  }
+
+  Future<void> updateSettings(String placeId,
+      {required int serviceMinutes,
+      required int maxQueue,
+      required bool priorityEnabled}) async {
+    final problem = QueueRules.validateSettings(
+        serviceMinutes: serviceMinutes, maxQueue: maxQueue);
+    if (problem != null) throw AppException(problem);
+
+    final placeRef = _db.collection('places').doc(placeId);
+    await _db.runTransaction((tx) async {
+      await _requireManager(tx, placeId);
+      final place = (await tx.get(placeRef)).data() ?? <String, dynamic>{};
+      _notSuspended(place);
+      tx.update(placeRef, {
+        'serviceMinutes': serviceMinutes,
+        'maxQueue': maxQueue,
+        'priorityEnabled': priorityEnabled,
+      });
+    });
+  }
+
+  /// Ends the day: everyone still in line is removed and the place closes.
+  Future<void> closeDay(String placeId) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) throw const AppException('Please log in again.');
+    final me = (await _db.collection('users').doc(uid).get()).data();
+    _checkManager(me, placeId);
+
+    final placeRef = _db.collection('places').doc(placeId);
+    final place = (await placeRef.get()).data();
+    if (place == null) throw const AppException('This place no longer exists.');
+    _notSuspended(place);
+
+    final open = await _db
+        .collection('queues')
+        .where('placeId', isEqualTo: placeId)
+        .where('status', whereIn: ['waiting', 'called'])
+        .get();
+
+    final batch = _db.batch();
+    for (final d in open.docs) {
+      batch.update(d.reference, {
+        'status': 'removed',
+        'leftBy': 'admin',
+        'finishedAt': FieldValue.serverTimestamp(),
+      });
+    }
+    batch.update(placeRef, {
+      'isOpen': false,
+      'waitingCount': 0,
+      'nowServing': '-',
+      'currentTicketId': FieldValue.delete(),
+    });
+    await batch.commit();
   }
 }

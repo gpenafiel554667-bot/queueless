@@ -13,8 +13,8 @@ class PlaceDetailsViewModel extends ChangeNotifier {
     required QueueRepository queues,
     required this.placeId,
   }) : _queues = queues {
-    join = Command0<Ticket>(
-        () => _queues.joinQueue(placeId, priority: _priority));
+        join = Command0<Ticket>(() => _queues.joinQueue(placeId,
+        priority: _priority && (_place?.priorityEnabled ?? true)));
     _sub = places.watchPlace(placeId).listen(
       (p) {
         _place = p;

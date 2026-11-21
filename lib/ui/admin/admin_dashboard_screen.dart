@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/stat_box.dart';
 import '../../core/widgets/ticket_card.dart';
@@ -10,6 +11,8 @@ import 'place_selector.dart';
 
 class AdminDashboardScreen extends StatelessWidget {
   const AdminDashboardScreen({super.key});
+
+  String _min(int? v) => v == null ? '-' : '$v min';
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +27,7 @@ class AdminDashboardScreen extends StatelessWidget {
     } else if (place == null) {
       body = const EmptyState(
           title: 'No place selected',
-                    message:
+          message:
               'No place is assigned to your account. Contact the QueueLess developer.');
     } else {
       body = Column(children: [
@@ -32,6 +35,11 @@ class AdminDashboardScreen extends StatelessWidget {
           child: ListView(children: [
             const PlaceSelector(),
             const SizedBox(height: 16),
+            if (vm.suspended) ...[
+              const HintLine(
+                  'This business is suspended by the developer. Contact them to continue.'),
+              const SizedBox(height: 16),
+            ],
             TicketCard(
               child: Column(children: [
                 const Text('Now serving',
@@ -44,7 +52,24 @@ class AdminDashboardScreen extends StatelessWidget {
             Row(children: [
               Expanded(child: StatBox('Waiting', '${vm.waitingCount}')),
               const SizedBox(width: 12),
-              Expanded(child: StatBox('Total today', '${vm.totalToday}')),
+              Expanded(child: StatBox('Tickets today', '${vm.totalToday}')),
+            ]),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(
+                  child: StatBox('Served', '${place.servedTodayCount}')),
+              const SizedBox(width: 12),
+              Expanded(
+                  child: StatBox('Skipped', '${place.skippedTodayCount}')),
+            ]),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(
+                  child: StatBox('Avg wait', _min(place.avgWaitMinutes))),
+              const SizedBox(width: 12),
+              Expanded(
+                  child:
+                      StatBox('Avg service', _min(place.avgServiceMinutes))),
             ]),
           ]),
         ),
@@ -70,15 +95,18 @@ class AdminDashboardScreen extends StatelessWidget {
                           fontSize: 24, fontWeight: FontWeight.w700)),
                 ),
                 if (place != null)
-                  StatusTag(
-                    place.isOpen ? 'Open' : 'Closed',
-                    place.isOpen
-                        ? const Color(0xFFE0E8FF)
-                        : AppColors.doneBg,
-                    place.isOpen
-                        ? const Color(0xFF1B3FCC)
-                        : AppColors.doneFg,
-                  ),
+                  vm.suspended
+                      ? const StatusTag('Suspended', AppColors.skippedBg,
+                          AppColors.skippedFg)
+                      : StatusTag(
+                          place.isOpen ? 'Open' : 'Closed',
+                          place.isOpen
+                              ? const Color(0xFFE0E8FF)
+                              : AppColors.doneBg,
+                          place.isOpen
+                              ? const Color(0xFF1B3FCC)
+                              : AppColors.doneFg,
+                        ),
               ]),
               const SizedBox(height: 16),
               Expanded(child: body),

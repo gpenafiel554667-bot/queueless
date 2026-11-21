@@ -56,9 +56,12 @@ class _View extends StatelessWidget {
               Text('${place.address} - ${place.type}',
                   style: const TextStyle(color: AppColors.muted)),
               const SizedBox(height: 16),
-              if (!place.isOpen) ...[
-                const HintLine(
-                    'This place is closed right now. You can join when it opens.'),
+                            if (!place.acceptingQueue || place.isFull) ...[
+                HintLine(place.suspended
+                    ? 'This business is not taking customers right now.'
+                    : !place.isOpen
+                        ? 'This place is closed right now. You can join when it opens.'
+                        : 'The queue is full right now. Please try again later.'),
                 const SizedBox(height: 16),
               ],
               TicketCard(
@@ -77,7 +80,7 @@ class _View extends StatelessWidget {
                     child: _Stat('Est. wait', '~${place.estimatedMinutes} min')),
               ]),
               const SizedBox(height: 8),
-              CheckboxListTile(
+              if (place.priorityEnabled) CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 controlAffinity: ListTileControlAffinity.leading,
                 value: vm.priority,
@@ -98,7 +101,8 @@ class _View extends StatelessWidget {
             listenable: vm.join,
             builder: (context, _) {
               final r = vm.join.result;
-              final canJoin = place.isOpen && !vm.join.running;
+                           final canJoin =
+                  place.acceptingQueue && !place.isFull && !vm.join.running;
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -125,9 +129,11 @@ class _View extends StatelessWidget {
                             }
                           }
                         : null,
-                    child: Text(!place.isOpen
+                    child: Text(!place.acceptingQueue
                         ? 'Closed'
-                        : (vm.join.running ? 'Joining...' : 'Join Queue')),
+                        : place.isFull
+                            ? 'Queue full'
+                            : (vm.join.running ? 'Joining...' : 'Join Queue')),
                   ),
                 ],
               );

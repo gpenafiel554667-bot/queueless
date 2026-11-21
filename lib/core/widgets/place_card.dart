@@ -10,7 +10,7 @@ class PlaceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final open = place.isOpen;
+        final open = place.acceptingQueue;
     return Material(
       color: Colors.white,
       shape: RoundedRectangleBorder(

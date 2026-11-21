@@ -17,6 +17,11 @@ class SuperAdminViewModel extends ChangeNotifier {
   })  : _repo = repo,
         _places = places {
     createBusiness = Command1<BusinessCreated, NewBusiness>(_create);
+    addPlace = Command1<void, NewPlaceForOwner>(_addPlace);
+    editPlace = Command1<void, PlaceEdit>(_editPlace);
+    setSuspended = Command1<void, (String, bool)>(
+        (a) => _repo.setSuspended(a.$1, a.$2));
+
     _placeSub = _places.watchPlaces().listen((p) {
       _all = p;
       _loading = false;
@@ -36,6 +41,9 @@ class SuperAdminViewModel extends ChangeNotifier {
   final SuperAdminRepository _repo;
   final PlaceRepository _places;
   late final Command1<BusinessCreated, NewBusiness> createBusiness;
+  late final Command1<void, NewPlaceForOwner> addPlace;
+  late final Command1<void, PlaceEdit> editPlace;
+  late final Command1<void, (String, bool)> setSuspended;
 
   StreamSubscription<List<Place>>? _placeSub;
   StreamSubscription<List<AppUser>>? _adminSub;
@@ -45,16 +53,23 @@ class SuperAdminViewModel extends ChangeNotifier {
   String? _error;
 
   List<Place> get places => _all;
+  List<AppUser> get owners => List.unmodifiable(_admins);
   bool get loading => _loading;
   String? get error => _error;
 
   List<AppUser> ownersOf(String placeId) =>
       _admins.where((a) => a.placeIds.contains(placeId)).toList();
 
+  String? _validatePlace(String name, String address, String type) {
+    if (name.trim().isEmpty) return 'Enter the business name.';
+    if (address.trim().isEmpty) return 'Enter the business address.';
+    if (!NewBusiness.types.contains(type)) return 'Choose a business type.';
+    return null;
+  }
+
   String? _validate(NewBusiness b) {
-    if (b.placeName.trim().isEmpty) return 'Enter the business name.';
-    if (b.address.trim().isEmpty) return 'Enter the business address.';
-    if (!NewBusiness.types.contains(b.type)) return 'Choose a business type.';
+    final place = _validatePlace(b.placeName, b.address, b.type);
+    if (place != null) return place;
     if (b.ownerName.trim().isEmpty) return 'Enter the owner’s name.';
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(b.ownerEmail.trim())) {
       return 'Enter a valid owner email.';
@@ -73,11 +88,29 @@ class SuperAdminViewModel extends ChangeNotifier {
     return _repo.createBusiness(b);
   }
 
+  Future<Result<void>> _addPlace(NewPlaceForOwner p) async {
+    if (p.ownerUid.isEmpty) {
+      return const Failure<void>(AppException('Choose the owner first.'));
+    }
+    final problem = _validatePlace(p.name, p.address, p.type);
+    if (problem != null) return Failure<void>(AppException(problem));
+    return _repo.addPlace(p);
+  }
+
+  Future<Result<void>> _editPlace(PlaceEdit e) async {
+    final problem = _validatePlace(e.name, e.address, e.type);
+    if (problem != null) return Failure<void>(AppException(problem));
+    return _repo.editPlace(e);
+  }
+
   @override
   void dispose() {
     _placeSub?.cancel();
     _adminSub?.cancel();
     createBusiness.dispose();
+    addPlace.dispose();
+    editPlace.dispose();
+    setSuspended.dispose();
     super.dispose();
   }
 }

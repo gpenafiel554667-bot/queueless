@@ -55,6 +55,11 @@ class ManageQueueScreen extends StatelessWidget {
       body = Column(children: [
         Expanded(
           child: ListView(children: [
+                      if (vm.suspended) ...[
+              const HintLine(
+                  'This business is suspended by the developer. Contact them to continue.'),
+              const SizedBox(height: 16),
+            ],
             if (vm.isEmptyQueue) ...[
               const HintLine('No one in line, nice!'),
               const SizedBox(height: 16),

@@ -22,6 +22,8 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
   final _ownerEmail = TextEditingController();
   String _type = NewBusiness.types[1];
   bool _agree = false;
+  bool _existing = false;
+  String? _ownerId;
 
   @override
   void dispose() {
@@ -45,6 +47,24 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
 
   Future<void> _submit() async {
     final vm = context.read<SuperAdminViewModel>();
+
+    if (_existing) {
+      await vm.addPlace.execute(NewPlaceForOwner(
+        ownerUid: _ownerId ?? '',
+        name: _name.text,
+        address: _address.text,
+        type: _type,
+      ));
+      if (!mounted) return;
+      if (vm.addPlace.result is Ok<void>) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Place added to the owner.')));
+        vm.addPlace.clearResult();
+        _clear();
+      }
+      return;
+    }
+
     await vm.createBusiness.execute(NewBusiness(
       placeName: _name.text,
       address: _address.text,
@@ -109,25 +129,100 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
         ),
       );
 
+  Widget _chips(List<String> values, String selected, void Function(String) on) =>
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        for (final t in values)
+          ChoiceChip(
+            label: Text(t),
+            selected: selected == t,
+            showCheckmark: false,
+            selectedColor: AppColors.blue,
+            backgroundColor: const Color(0xFFE8EBF1),
+            labelStyle: TextStyle(
+              color: selected == t ? Colors.white : AppColors.doneFg,
+              fontWeight: FontWeight.w700,
+            ),
+            side: BorderSide.none,
+            shape: const StadiumBorder(),
+            onSelected: (_) => on(t),
+          ),
+      ]);
+
   @override
   Widget build(BuildContext context) {
-    final vm = context.read<SuperAdminViewModel>();
+    final vm = context.watch<SuperAdminViewModel>();
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: ListenableBuilder(
-            listenable: vm.createBusiness,
+            listenable: Listenable.merge([vm.createBusiness, vm.addPlace]),
             builder: (context, _) {
-              final r = vm.createBusiness.result;
-              final running = vm.createBusiness.running;
+              final running =
+                  vm.createBusiness.running || vm.addPlace.running;
+              String? error;
+              final r1 = vm.createBusiness.result;
+              final r2 = vm.addPlace.result;
+              if (!_existing && r1 is Failure<BusinessCreated>) {
+                error = r1.error.toString();
+              }
+              if (_existing && r2 is Failure<void>) {
+                error = r2.error.toString();
+              }
+
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const Text('Add business',
                       style: TextStyle(
                           fontSize: 26, fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 16),
+                  SegmentedButton<bool>(
+                    segments: const [
+                      ButtonSegment(value: false, label: Text('New owner')),
+                      ButtonSegment(value: true, label: Text('Existing owner')),
+                    ],
+                    selected: {_existing},
+                    onSelectionChanged: (s) =>
+                        setState(() => _existing = s.first),
+                  ),
                   const SizedBox(height: 24),
+                  if (_existing) ...[
+                    const Text('Owner',
+                        style: TextStyle(
+                            fontSize: 17, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 12),
+                    if (vm.owners.isEmpty)
+                      const HintLine(
+                          'No owner accounts yet. Create a new owner first.')
+                    else
+                      Wrap(spacing: 8, runSpacing: 8, children: [
+                        for (final o in vm.owners)
+                          ChoiceChip(
+                            label: Text(o.displayName.isEmpty
+                                ? o.email
+                                : o.displayName),
+                            selected: _ownerId == o.uid,
+                            showCheckmark: false,
+                            selectedColor: AppColors.blue,
+                            backgroundColor: const Color(0xFFE8EBF1),
+                            labelStyle: TextStyle(
+                              color: _ownerId == o.uid
+                                  ? Colors.white
+                                  : AppColors.doneFg,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            side: BorderSide.none,
+                            shape: const StadiumBorder(),
+                            onSelected: (_) =>
+                                setState(() => _ownerId = o.uid),
+                          ),
+                      ]),
+                    const SizedBox(height: 12),
+                    const HintLine(
+                        'The owner already accepted the Terms. This only adds another place to their account.'),
+                    const SizedBox(height: 24),
+                  ],
                   const Text('Business',
                       style: TextStyle(
                           fontSize: 17, fontWeight: FontWeight.w700)),
@@ -138,57 +233,46 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
                       label: 'Address (street, barangay, Davao City)',
                       controller: _address),
                   const SizedBox(height: 16),
-                  Wrap(spacing: 8, runSpacing: 8, children: [
-                    for (final t in NewBusiness.types)
-                      ChoiceChip(
-                        label: Text(t),
-                        selected: _type == t,
-                        showCheckmark: false,
-                        selectedColor: AppColors.blue,
-                        backgroundColor: const Color(0xFFE8EBF1),
-                        labelStyle: TextStyle(
-                          color: _type == t ? Colors.white : AppColors.doneFg,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        side: BorderSide.none,
-                        shape: const StadiumBorder(),
-                        onSelected: (_) => setState(() => _type = t),
-                      ),
-                  ]),
-                  const SizedBox(height: 24),
-                  const Text('Owner account',
-                      style: TextStyle(
-                          fontSize: 17, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 12),
-                  AppTextField(label: 'Owner full name', controller: _ownerName),
-                  const SizedBox(height: 16),
-                  AppTextField(
-                      label: 'Owner email',
-                      controller: _ownerEmail,
-                      keyboard: TextInputType.emailAddress),
-                  const SizedBox(height: 12),
-                  const HintLine(
-                      'A temporary password is created and shown once after you save.'),
-                  const SizedBox(height: 8),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    value: _agree,
-                    onChanged: (v) => setState(() => _agree = v ?? false),
-                    title: const Text(
-                      'The business owner has read and agreed to the Terms and Conditions.',
-                      style: TextStyle(fontSize: 14),
-                    ),
-                  ),
-                  TextButton(
-                    onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(
-                            builder: (_) => const TermsScreen(showBack: true))),
-                    child: const Text('Read the Terms and Conditions'),
-                  ),
-                  if (r is Failure<BusinessCreated>) ...[
+                  _chips(NewBusiness.types, _type,
+                      (t) => setState(() => _type = t)),
+                  if (!_existing) ...[
+                    const SizedBox(height: 24),
+                    const Text('Owner account',
+                        style: TextStyle(
+                            fontSize: 17, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 12),
+                    AppTextField(
+                        label: 'Owner full name', controller: _ownerName),
+                    const SizedBox(height: 16),
+                    AppTextField(
+                        label: 'Owner email',
+                        controller: _ownerEmail,
+                        keyboard: TextInputType.emailAddress),
+                    const SizedBox(height: 12),
+                    const HintLine(
+                        'A temporary password is created and shown once after you save.'),
                     const SizedBox(height: 8),
-                    Text(r.error.toString(),
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: _agree,
+                      onChanged: (v) => setState(() => _agree = v ?? false),
+                      title: const Text(
+                        'The business owner has read and agreed to the Terms and Conditions.',
+                        style: TextStyle(fontSize: 14),
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                              builder: (_) =>
+                                  const TermsScreen(showBack: true))),
+                      child: const Text('Read the Terms and Conditions'),
+                    ),
+                  ],
+                  if (error != null) ...[
+                    const SizedBox(height: 8),
+                    Text(error,
                         style: const TextStyle(
                             color: AppColors.skippedFg,
                             fontWeight: FontWeight.w600)),
@@ -197,8 +281,10 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
                   FilledButton(
                     onPressed: running ? null : _submit,
                     child: Text(running
-                        ? 'Creating...'
-                        : 'Create business account'),
+                        ? 'Saving...'
+                        : _existing
+                            ? 'Add place to owner'
+                            : 'Create business account'),
                   ),
                 ],
               );
