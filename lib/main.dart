@@ -22,6 +22,13 @@ import 'data/repositories/connectivity_repository.dart';
 import 'data/services/account_service.dart';
 import 'data/services/connectivity_service.dart';
 import 'ui/shared/connectivity_view_model.dart';
+import 'data/repositories/history_repository.dart';
+import 'data/repositories/report_repository.dart';
+import 'data/repositories/settings_repository.dart';
+import 'data/services/history_service.dart';
+import 'data/services/report_service.dart';
+import 'data/services/settings_service.dart';
+import 'ui/onboarding/onboarding_view_model.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,8 +38,11 @@ Future<void> main() async {
   final queueRepo = QueueRepository(QueueService());
   final adminRepo = AdminRepository(AdminService());
   final superAdminRepo = SuperAdminRepository(SuperAdminService());
-    final accountRepo = AccountRepository(AccountService());
+  final accountRepo = AccountRepository(AccountService());
   final connectivityRepo = ConnectivityRepository(ConnectivityService());
+  final historyRepo = HistoryRepository(HistoryService());
+  final reportRepo = ReportRepository(ReportService());
+  final settingsRepo = SettingsRepository(SettingsService());
   runApp(MultiProvider(
     providers: [
       Provider<PlaceRepository>.value(value: placeRepo),
@@ -41,9 +51,12 @@ Future<void> main() async {
       ChangeNotifierProvider(create: (_) => AuthViewModel(authRepo)),
       ChangeNotifierProvider(create: (_) => UserTabState()),
       Provider<SuperAdminRepository>.value(value: superAdminRepo),
-            Provider<AccountRepository>.value(value: accountRepo),
+      Provider<AccountRepository>.value(value: accountRepo),
       ChangeNotifierProvider(
           create: (_) => ConnectivityViewModel(connectivityRepo)),
+      Provider<HistoryRepository>.value(value: historyRepo),
+      Provider<ReportRepository>.value(value: reportRepo),
+      ChangeNotifierProvider(create: (_) => OnboardingViewModel(settingsRepo)),
     ],
     child: const QueueLessApp(),
   ));
@@ -58,7 +71,7 @@ class QueueLessApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         home: const AuthGate(),
-                builder: (context, child) =>
+        builder: (context, child) =>
             OfflineGate(child: child ?? const SizedBox.shrink()),
       );
 }

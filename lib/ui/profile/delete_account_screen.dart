@@ -69,8 +69,7 @@ class _ViewState extends State<_View> {
                       style: TextStyle(height: 1.4)),
                   const SizedBox(height: 12),
                   const HintLine(
-                      'Past queue records keep only a ticket number, and they are no longer linked to you.'),
-                  const SizedBox(height: 24),
+                      'Past queue records stay with an anonymous ID and a ticket number. They no longer point to a profile.'),                  const SizedBox(height: 24),
                   AppTextField(
                       label: 'Your password',
                       controller: _password,

@@ -9,6 +9,7 @@ import '../auth/auth_view_model.dart';
 import 'admin_helpers.dart';
 import 'admin_view_model.dart';
 import 'place_selector.dart';
+import '../support/report_screen.dart';
 
 class PlaceSettingsScreen extends StatelessWidget {
   const PlaceSettingsScreen({super.key});
@@ -122,6 +123,11 @@ class PlaceSettingsScreen extends StatelessWidget {
                         'Closing the day removes everyone still in line and closes the place. Do it at the end of each day.'),
                   ],
                 ]),
+              ),
+                            TextButton(
+                onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const ReportScreen())),
+                child: const Text('Report a problem'),
               ),
               Text('Signed in as ${auth.user?.email ?? ''}',
                   textAlign: TextAlign.center,
