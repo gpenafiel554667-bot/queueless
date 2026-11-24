@@ -68,7 +68,7 @@ class _HomeView extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final f in HomeViewModel.filters)
+                for (final f in vm.filters)
                   ChoiceChip(
                     label: Text(f),
                     selected: vm.filter == f,

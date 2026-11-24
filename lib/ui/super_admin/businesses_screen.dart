@@ -10,6 +10,7 @@ import '../admin/admin_helpers.dart';
 import '../admin/admin_tab_state.dart';
 import '../auth/auth_view_model.dart';
 import 'super_admin_view_model.dart';
+import 'business_type_picker.dart';
 
 class BusinessesScreen extends StatelessWidget {
   const BusinessesScreen({super.key});
@@ -196,23 +197,13 @@ class _EditPlaceDialogState extends State<_EditPlaceDialog> {
             const SizedBox(height: 16),
             AppTextField(label: 'Address', controller: _address),
             const SizedBox(height: 16),
-            Wrap(spacing: 8, runSpacing: 8, children: [
-              for (final t in NewBusiness.types)
-                ChoiceChip(
-                  label: Text(t),
-                  selected: _type == t,
-                  showCheckmark: false,
-                  selectedColor: AppColors.blue,
-                  backgroundColor: const Color(0xFFE8EBF1),
-                  labelStyle: TextStyle(
-                    color: _type == t ? Colors.white : AppColors.doneFg,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  side: BorderSide.none,
-                  shape: const StadiumBorder(),
-                  onSelected: (_) => setState(() => _type = t),
-                ),
-            ]),
+            const Text('Type of business',
+                style: TextStyle(color: AppColors.muted)),
+            const SizedBox(height: 8),
+            BusinessTypePicker(
+              value: _type,
+              onChanged: (t) => setState(() => _type = t),
+            ),
           ],
         ),
         actions: [

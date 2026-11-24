@@ -5,8 +5,11 @@ import '../../core/result.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../data/models/business.dart';
+import '../../domain/business_types.dart';
+import 'business_type_picker.dart';
 import 'super_admin_view_model.dart';
 import 'terms_screen.dart';
+
 
 class AddBusinessScreen extends StatefulWidget {
   const AddBusinessScreen({super.key});
@@ -20,7 +23,8 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
   final _address = TextEditingController();
   final _ownerName = TextEditingController();
   final _ownerEmail = TextEditingController();
-  String _type = NewBusiness.types[1];
+  String _type = BusinessTypes.defaultType;
+  int _pickerKey = 0;
   bool _agree = false;
   bool _existing = false;
   String? _ownerId;
@@ -40,7 +44,8 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
     _ownerName.clear();
     _ownerEmail.clear();
     setState(() {
-      _type = NewBusiness.types[1];
+      _type = BusinessTypes.defaultType;
+      _pickerKey++;
       _agree = false;
     });
   }
@@ -129,25 +134,6 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
         ),
       );
 
-  Widget _chips(List<String> values, String selected, void Function(String) on) =>
-      Wrap(spacing: 8, runSpacing: 8, children: [
-        for (final t in values)
-          ChoiceChip(
-            label: Text(t),
-            selected: selected == t,
-            showCheckmark: false,
-            selectedColor: AppColors.blue,
-            backgroundColor: const Color(0xFFE8EBF1),
-            labelStyle: TextStyle(
-              color: selected == t ? Colors.white : AppColors.doneFg,
-              fontWeight: FontWeight.w700,
-            ),
-            side: BorderSide.none,
-            shape: const StadiumBorder(),
-            onSelected: (_) => on(t),
-          ),
-      ]);
-
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<SuperAdminViewModel>();
@@ -233,8 +219,14 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
                       label: 'Address (street, barangay, Davao City)',
                       controller: _address),
                   const SizedBox(height: 16),
-                  _chips(NewBusiness.types, _type,
-                      (t) => setState(() => _type = t)),
+                  const Text('Type of business',
+                      style: TextStyle(color: AppColors.muted)),
+                  const SizedBox(height: 8),
+                  BusinessTypePicker(
+                    key: ValueKey(_pickerKey),
+                    value: _type,
+                    onChanged: (t) => setState(() => _type = t),
+                  ),
                   if (!_existing) ...[
                     const SizedBox(height: 24),
                     const Text('Owner account',

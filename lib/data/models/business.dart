@@ -8,8 +8,6 @@ class NewBusiness {
     required this.agreedToTerms,
   });
 
-  static const types = ['Clinic', 'Barbershop', 'Government'];
-
   final String placeName, address, type, ownerName, ownerEmail;
   final bool agreedToTerms;
 }

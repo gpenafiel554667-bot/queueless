@@ -9,6 +9,7 @@ import '../../data/models/business.dart';
 import '../../data/models/place.dart';
 import '../../data/repositories/place_repository.dart';
 import '../../data/repositories/super_admin_repository.dart';
+import '../../domain/business_types.dart';
 
 class SuperAdminViewModel extends ChangeNotifier {
   SuperAdminViewModel({
@@ -63,7 +64,8 @@ class SuperAdminViewModel extends ChangeNotifier {
   String? _validatePlace(String name, String address, String type) {
     if (name.trim().isEmpty) return 'Enter the business name.';
     if (address.trim().isEmpty) return 'Enter the business address.';
-    if (!NewBusiness.types.contains(type)) return 'Choose a business type.';
+      final typeError = BusinessTypes.validate(type);
+    if (typeError != null) return typeError;
     return null;
   }
 

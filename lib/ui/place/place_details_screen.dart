@@ -185,12 +185,29 @@ class _GalleryState extends State<_Gallery> {
   int _i = 0;
   static const _colors = [Color(0xFF1F4FFF), Color(0xFF3B6BFF), Color(0xFF0B1020)];
 
-  IconData get _icon => switch (widget.type) {
-        'Clinic' => Icons.local_hospital_outlined,
-        'Barbershop' => Icons.content_cut,
-        'Government' => Icons.account_balance_outlined,
-        _ => Icons.storefront_outlined,
-      };
+  IconData get _icon {
+    final t = widget.type.toLowerCase();
+    if (t.contains('clinic') ||
+        t.contains('hospital') ||
+        t.contains('health') ||
+        t.contains('dental') ||
+        t.contains('pharmacy')) {
+      return Icons.local_hospital_outlined;
+    }
+    if (t.contains('barber') ||
+        t.contains('salon') ||
+        t.contains('parlor') ||
+        t.contains('parlour')) {
+      return Icons.content_cut;
+    }
+    if (t.contains('government') || t.contains('office') || t.contains('hall')) {
+      return Icons.account_balance_outlined;
+    }
+    if (t.contains('restaurant') || t.contains('cafe') || t.contains('food')) {
+      return Icons.restaurant_outlined;
+    }
+    return Icons.storefront_outlined;
+  }
 
   @override
   void dispose() {
