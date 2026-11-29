@@ -11,6 +11,7 @@ import '../admin/admin_tab_state.dart';
 import '../auth/auth_view_model.dart';
 import 'super_admin_view_model.dart';
 import 'business_type_picker.dart';
+import 'place_photos_screen.dart';
 
 class BusinessesScreen extends StatelessWidget {
   const BusinessesScreen({super.key});
@@ -119,11 +120,17 @@ class BusinessesScreen extends StatelessWidget {
                   tooltip: 'More',
                   onSelected: (v) {
                     if (v == 'edit') _edit(context, vm, p);
+                    if (v == 'photos') {
+                      Navigator.of(context).push(MaterialPageRoute(
+                          builder: (_) => PlacePhotosScreen(placeId: p.id)));
+                    }
                     if (v == 'suspend') _toggle(context, vm, p);
                   },
                   itemBuilder: (_) => [
                     const PopupMenuItem(
                         value: 'edit', child: Text('Edit details')),
+                    const PopupMenuItem(
+                        value: 'photos', child: Text('Manage photos')),
                     PopupMenuItem(
                         value: 'suspend',
                         child: Text(p.suspended ? 'Reactivate' : 'Suspend')),

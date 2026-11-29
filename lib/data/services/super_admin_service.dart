@@ -162,4 +162,9 @@ class SuperAdminService {
 
   Future<void> setSuspended(String placeId, bool suspended) =>
       _db.collection('places').doc(placeId).update({'suspended': suspended});
+      
+        /// Saves the list of photo addresses (first one is the main photo).
+  Future<void> setPhotos(String placeId, List<String> urls) =>
+      _db.collection('places').doc(placeId).update({'photoUrls': urls});
+
 }

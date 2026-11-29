@@ -45,6 +45,7 @@ dependencies:
   cloud_firestore: ^7.1.0
   firebase_auth: ^7.0.1
   firebase_app_check: ^0.5.2
+  http: ^1.6.0
 
 dev_dependencies:
   flutter_test:

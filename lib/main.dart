@@ -31,6 +31,9 @@ import 'data/services/settings_service.dart';
 import 'ui/onboarding/onboarding_view_model.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
+import 'data/repositories/photo_repository.dart';
+import 'data/services/photo_service.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -53,6 +56,7 @@ if (!kIsWeb) {
   final historyRepo = HistoryRepository(HistoryService());
   final reportRepo = ReportRepository(ReportService());
   final settingsRepo = SettingsRepository(SettingsService());
+  final photoRepo = PhotoRepository(PhotoService());
   runApp(MultiProvider(
     providers: [
       Provider<PlaceRepository>.value(value: placeRepo),
@@ -67,6 +71,7 @@ if (!kIsWeb) {
       Provider<HistoryRepository>.value(value: historyRepo),
       Provider<ReportRepository>.value(value: reportRepo),
       ChangeNotifierProvider(create: (_) => OnboardingViewModel(settingsRepo)),
+      Provider<PhotoRepository>.value(value: photoRepo),
     ],
     child: const QueueLessApp(),
   ));

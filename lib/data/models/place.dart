@@ -1,3 +1,5 @@
+import '../../domain/photo_rules.dart';
+
 class Place {
   const Place({
     required this.id,
@@ -21,6 +23,7 @@ class Place {
     this.waitSamples = 0,
     this.serviceTotal = 0,
     this.serviceSamples = 0,
+    this.photoUrls = const [],
   });
 
   final String id, name, address, type, nowServing, prefix;
@@ -33,6 +36,10 @@ class Place {
       waitSamples,
       serviceTotal,
       serviceSamples;
+  final List<String> photoUrls;
+
+  /// The first photo is the main one.
+  String? get mainPhoto => photoUrls.isEmpty ? null : photoUrls.first;
 
   /// Open and not suspended by the developer.
   bool get acceptingQueue => isOpen && !suspended;
@@ -84,5 +91,6 @@ class Place {
         waitSamples: _int(m['waitSamples'], 0),
         serviceTotal: _int(m['serviceTotal'], 0),
         serviceSamples: _int(m['serviceSamples'], 0),
+        photoUrls: PhotoRules.clean((m['photoUrls'] ?? const []) as List),
       );
 }

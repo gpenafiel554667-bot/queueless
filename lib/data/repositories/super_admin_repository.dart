@@ -81,4 +81,7 @@ class SuperAdminRepository {
 
   Future<Result<void>> setSuspended(String placeId, bool suspended) =>
       _guard(() => _service.setSuspended(placeId, suspended));
+
+        Future<Result<void>> setPhotos(String placeId, List<String> urls) =>
+      _guard(() => _service.setPhotos(placeId, urls));
 }
