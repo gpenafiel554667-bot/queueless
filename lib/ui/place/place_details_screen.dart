@@ -1,7 +1,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../../core/result.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
@@ -13,6 +12,7 @@ import '../../data/repositories/place_repository.dart';
 import '../../data/repositories/queue_repository.dart';
 import 'join_confirmation_screen.dart';
 import 'place_details_view_model.dart';
+import 'package:flutter/services.dart';
 
 class PlaceDetailsScreen extends StatelessWidget {
   const PlaceDetailsScreen({super.key, required this.placeId});
@@ -175,7 +175,7 @@ class _View extends StatelessWidget {
                       onPressed: canJoin
                           ? () async {
                               final nav = Navigator.of(context);
-
+                              HapticFeedback.mediumImpact();
                               await vm.join.execute();
 
                               final res = vm.join.result;

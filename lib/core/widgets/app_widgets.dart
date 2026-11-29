@@ -9,13 +9,27 @@ class AppTextField extends StatefulWidget {
     this.password = false,
     this.keyboard,
     this.errorText,
+    this.hint,
+    this.helper,
+    this.textInputAction,
+    this.onSubmitted,
+    this.autofillHints,
+    this.enabled = true,
+    this.focusNode,
+    this.textCapitalization = TextCapitalization.none,
   });
 
   final String label;
   final TextEditingController? controller;
   final bool password;
   final TextInputType? keyboard;
-  final String? errorText;
+  final String? errorText, hint, helper;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onSubmitted;
+  final Iterable<String>? autofillHints;
+  final bool enabled;
+  final FocusNode? focusNode;
+  final TextCapitalization textCapitalization;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -39,16 +53,29 @@ class _AppTextFieldState extends State<AppTextField> {
         const SizedBox(height: 8),
         TextField(
           controller: widget.controller,
+          focusNode: widget.focusNode,
+          enabled: widget.enabled,
           obscureText: _hidden,
+          enableSuggestions: !widget.password,
+          autocorrect: !widget.password,
           keyboardType: widget.keyboard,
+          textInputAction: widget.textInputAction,
+          textCapitalization: widget.textCapitalization,
+          onSubmitted: widget.onSubmitted,
+          autofillHints: widget.autofillHints,
           style: const TextStyle(fontSize: 16),
           decoration: InputDecoration(
             filled: true,
             fillColor: Colors.white,
+            hintText: widget.hint,
+            hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
+            helperText: widget.helper,
+            helperStyle: const TextStyle(color: AppColors.muted),
             errorText: widget.errorText,
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             enabledBorder: _border(const Color(0xFFD5DBE8)),
+            disabledBorder: _border(const Color(0xFFE3E7EF)),
             focusedBorder: _border(AppColors.blue, 2),
             errorBorder: _border(AppColors.skippedFg),
             focusedErrorBorder: _border(AppColors.skippedFg, 2),
@@ -90,4 +117,79 @@ class HintLine extends StatelessWidget {
           ),
         ]),
       );
+}
+
+/// A red box for errors. Screen readers announce it when it appears.
+class ErrorBanner extends StatelessWidget {
+  const ErrorBanner(this.message, {super.key});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        liveRegion: true,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.skippedBg,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Icon(Icons.error_outline,
+                color: AppColors.skippedFg, size: 20),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(message,
+                  style: const TextStyle(
+                      color: AppColors.skippedFg,
+                      fontWeight: FontWeight.w600)),
+            ),
+          ]),
+        ),
+      );
+}
+
+/// A green box for good news.
+class SuccessBanner extends StatelessWidget {
+  const SuccessBanner(this.message, {super.key});
+  final String message;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        liveRegion: true,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: AppColors.calledBg,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Icon(Icons.check_circle_outline,
+                color: AppColors.calledFg, size: 20),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(message,
+                  style: const TextStyle(
+                      color: AppColors.calledFg, fontWeight: FontWeight.w600)),
+            ),
+          ]),
+        ),
+      );
+}
+
+/// A line with a word in the middle, like "or".
+class OrDivider extends StatelessWidget {
+  const OrDivider(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        const Expanded(child: Divider(color: Color(0xFFD5DBE8), thickness: 1)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Text(text, style: AppText.caption),
+        ),
+        const Expanded(child: Divider(color: Color(0xFFD5DBE8), thickness: 1)),
+      ]);
 }

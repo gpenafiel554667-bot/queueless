@@ -1,8 +1,10 @@
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/place_card.dart';
+import '../../core/widgets/motion.dart';
 import '../../data/repositories/place_repository.dart';
 import '../auth/auth_view_model.dart';
 import '../place/place_details_screen.dart';
@@ -21,11 +23,22 @@ class HomeScreen extends StatelessWidget {
 class _HomeView extends StatelessWidget {
   const _HomeView();
 
+  String _greeting(String name) {
+    final h = DateTime.now().hour;
+    final hello = h < 12
+        ? 'Good morning'
+        : h < 18
+            ? 'Good afternoon'
+            : 'Good evening';
+    return name.isEmpty ? hello : '$hello, $name';
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<HomeViewModel>();
     final auth = context.watch<AuthViewModel>();
     final name = (auth.user?.displayName ?? '').trim().split(' ').first;
+
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -35,7 +48,7 @@ class _HomeView extends StatelessWidget {
             children: [
               Row(children: [
                 Expanded(
-                  child: Text(name.isEmpty ? 'Hi there' : 'Hi, $name',
+                  child: Text(_greeting(name),
                       style: const TextStyle(
                           fontSize: 26, fontWeight: FontWeight.w700)),
                 ),
@@ -102,35 +115,37 @@ class _Body extends StatelessWidget {
   Widget build(BuildContext context) {
     if (vm.loading) {
       return ListView.separated(
+        physics: const NeverScrollableScrollPhysics(),
         itemCount: 3,
         separatorBuilder: (_, _) => const SizedBox(height: 16),
-        itemBuilder: (_, _) => Container(
-          height: 104,
-          decoration: BoxDecoration(
-            color: const Color(0xFFE8EBF1),
-            borderRadius: BorderRadius.circular(20),
-          ),
-        ),
+        itemBuilder: (_, _) => const SkeletonBox(),
       );
     }
+
     if (vm.error != null) {
       return EmptyState(title: 'Something went wrong', message: vm.error!);
     }
+
     final places = vm.places;
+
     if (places.isEmpty) {
       return const EmptyState(
           title: 'No places found',
-          message: 'Try another word or clear the filter.');
+          message: 'Try another word or choose a different filter.');
     }
+
     return ListView.separated(
       padding: const EdgeInsets.only(bottom: 24),
       itemCount: places.length,
       separatorBuilder: (_, _) => const SizedBox(height: 16),
-      itemBuilder: (context, i) => PlaceCard(
-        place: places[i],
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(
-          builder: (_) => PlaceDetailsScreen(placeId: places[i].id),
-        )),
+      itemBuilder: (context, i) => FadeSlideIn(
+        key: ValueKey(places[i].id),
+        delay: Duration(milliseconds: 60 * (i < 6 ? i : 6)),
+        child: PlaceCard(
+          place: places[i],
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => PlaceDetailsScreen(placeId: places[i].id))),
+        ),
       ),
     );
   }

@@ -1,10 +1,14 @@
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../core/command.dart';
 import '../../core/result.dart';
 import '../../core/theme/app_theme.dart';
 
 Future<bool> confirmDialog(BuildContext context,
-    {required String title, required String message, required String action}) async {
+    {required String title,
+    required String message,
+    required String action}) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -33,5 +37,6 @@ void toastFailure(BuildContext context, Result<void>? r) {
 
 Future<void> runCommand(BuildContext context, Command0<void> c) async {
   await c.execute();
+  if (c.completed) HapticFeedback.mediumImpact();
   if (context.mounted) toastFailure(context, c.result);
 }

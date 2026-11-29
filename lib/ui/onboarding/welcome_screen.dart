@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_logo.dart';
+import '../../core/widgets/motion.dart';
 import '../auth/sign_up_screen.dart';
 import 'onboarding_view_model.dart';
 
@@ -21,40 +23,54 @@ class WelcomeScreen extends StatelessWidget {
               Expanded(
                 child: ListView(children: const [
                   SizedBox(height: 16),
-                  Align(
+                  FadeSlideIn(
+                    child: Align(
                       alignment: Alignment.centerLeft,
-                      child: AppLogo(size: 72)),
+                      child: AppLogo(size: 72),
+                    ),
+                  ),
                   SizedBox(height: 24),
-                  Text('Skip the line, not the service.',
-                      style: TextStyle(
-                          fontSize: 30, fontWeight: FontWeight.w700, height: 1.15)),
+                  FadeSlideIn(
+                    delay: Duration(milliseconds: 80),
+                    child: Text('Skip the line, not the service.',
+                        style: AppText.title),
+                  ),
                   SizedBox(height: 8),
-                  Text(
-                      'Join queues from your phone and come back when it is almost your turn.',
-                      style: TextStyle(color: AppColors.muted, fontSize: 16)),
+                  FadeSlideIn(
+                    delay: Duration(milliseconds: 140),
+                    child: Text(
+                        'Join queues from your phone and come back when it is almost your turn.',
+                        style: AppText.subtitle),
+                  ),
                   SizedBox(height: 24),
-                  _Step('1', 'Pick a place',
-                      'Clinics, barbershops, and offices near you.'),
-                  _Step('2', 'Get your number',
-                      'Join the line from your phone.'),
-                  _Step('3', 'Come when called',
-                      'We alert you when your turn is near.'),
+                  FadeSlideIn(
+                    delay: Duration(milliseconds: 220),
+                    child: _Step('1', 'Pick a place',
+                        'Clinics, barbershops, and offices near you.'),
+                  ),
+                  FadeSlideIn(
+                    delay: Duration(milliseconds: 300),
+                    child: _Step('2', 'Get your number',
+                        'Join the line from your phone.'),
+                  ),
+                  FadeSlideIn(
+                    delay: Duration(milliseconds: 380),
+                    child: _Step('3', 'Come when called',
+                        'We alert you when your turn is near.'),
+                  ),
                 ]),
               ),
-              FilledButton(
+              PrimaryButton(
+                label: 'Create account',
                 onPressed: () async {
                   final nav = Navigator.of(context);
                   await vm.finish();
                   nav.push(MaterialPageRoute(
                       builder: (_) => const SignUpScreen()));
                 },
-                child: const Text('Create account'),
               ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: vm.finish,
-                child: const Text('I already have an account'),
-              ),
+              const SizedBox(height: 4),
+              AppLink('I already have an account', onPressed: vm.finish),
             ],
           ),
         ),
@@ -74,7 +90,7 @@ class _Step extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFE3E7EF)),
+          border: Border.all(color: AppColors.line),
         ),
         child: Row(children: [
           SizedBox(
@@ -92,8 +108,7 @@ class _Step extends StatelessWidget {
               children: [
                 Text(title,
                     style: const TextStyle(fontWeight: FontWeight.w700)),
-                Text(subtitle,
-                    style: const TextStyle(color: AppColors.muted)),
+                Text(subtitle, style: const TextStyle(color: AppColors.muted)),
               ],
             ),
           ),

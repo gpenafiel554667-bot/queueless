@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../core/result.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/empty_state.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/ticket_card.dart';
 import '../../data/models/ticket.dart';
 import '../user/user_tab_state.dart';
@@ -16,6 +18,7 @@ class MyQueueScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const _View();
 }
+
 class _View extends StatelessWidget {
   const _View();
 
@@ -29,18 +32,12 @@ class _View extends StatelessWidget {
     } else if (vm.error != null) {
       body = EmptyState(title: 'Something went wrong', message: vm.error!);
     } else if (t == null) {
-      body = Column(children: [
-        const Expanded(
-          child: EmptyState(
-            title: 'You are not in a queue',
-            message: 'Find a place and join from Home.',
-          ),
-        ),
-        FilledButton(
-          onPressed: () => context.read<UserTabState>().go(0),
-          child: const Text('Find a place'),
-        ),
-      ]);
+      body = EmptyState(
+        title: 'You are not in a queue',
+        message: 'Find a place and join the line from Home.',
+        actionLabel: 'Find a place',
+        onAction: () => context.read<UserTabState>().go(0),
+      );
     } else {
       body = _TicketView(vm: vm, ticket: t);
     }
@@ -51,8 +48,7 @@ class _View extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('My Queue',
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
+              const Text('My Queue', style: AppText.title),
               const SizedBox(height: 16),
               Expanded(child: body),
             ],
@@ -107,6 +103,7 @@ class _TicketView extends StatelessWidget {
       ),
     );
     if (ok != true) return;
+    HapticFeedback.mediumImpact();
     await vm.leave.execute();
     final r = vm.leave.result;
     if (r is Failure<void> && context.mounted) {
@@ -118,32 +115,54 @@ class _TicketView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final waiting = ticket.status == TicketStatus.waiting;
+    final called = ticket.status == TicketStatus.called;
     final filled = (5 - vm.peopleAhead).clamp(1, 5);
+    final hint = _hint();
+
     return Column(children: [
       Expanded(
         child: ListView(children: [
-          HintLine(_hint()),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            child: KeyedSubtree(key: ValueKey(hint), child: HintLine(hint)),
+          ),
           const SizedBox(height: 16),
-          TicketCard(
-            child: Column(children: [
-              const Text('Your number',
-                  style: TextStyle(color: AppColors.muted)),
-              const SizedBox(height: 8),
-              QueueNumber(ticket.ticketNo),
-              const SizedBox(height: 12),
-              ticketStatusTag(ticket.status),
-              const SizedBox(height: 12),
-              Text(ticket.placeName,
-                  style: const TextStyle(fontWeight: FontWeight.w700)),
-            ]),
+          PulseGlow(
+            active: called,
+            color: AppColors.calledFg,
+            child: TicketCard(
+              child: Column(children: [
+                const Text('Your number',
+                    style: TextStyle(color: AppColors.muted)),
+                const SizedBox(height: 8),
+                AnimatedQueueNumber(ticket.ticketNo),
+                const SizedBox(height: 12),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  transitionBuilder: (child, anim) => ScaleTransition(
+                    scale: anim,
+                    child: FadeTransition(opacity: anim, child: child),
+                  ),
+                  child: KeyedSubtree(
+                    key: ValueKey(ticket.status),
+                    child: ticketStatusTag(ticket.status),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(ticket.placeName,
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
+              ]),
+            ),
           ),
           if (waiting) ...[
             const SizedBox(height: 16),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               for (var i = 0; i < 5; i++)
-                Container(
-                  width: 14,
-                  height: 14,
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeOut,
+                  width: i < filled ? 16 : 14,
+                  height: i < filled ? 16 : 14,
                   margin: const EdgeInsets.symmetric(horizontal: 4),
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
@@ -180,15 +199,10 @@ class _TicketView extends StatelessWidget {
           builder: (context, _) => OutlinedButton(
             onPressed: vm.leave.running ? null : () => _confirmLeave(context),
             style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(56),
               foregroundColor: AppColors.skippedFg,
               side: const BorderSide(color: AppColors.skippedFg, width: 2),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16)),
-              textStyle:
-                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
             ),
-            child: Text(vm.leave.running ? 'Leaving...' : 'Leave Queue'),
+            child: Text(vm.leave.running ? 'Leaving…' : 'Leave Queue'),
           ),
         )
       else
@@ -213,7 +227,7 @@ class _Stat extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFE3E7EF)),
+          border: Border.all(color: AppColors.line),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(label, style: const TextStyle(color: AppColors.muted)),
