@@ -54,6 +54,12 @@ class QueueRules {
     final m = to.difference(from).inMinutes;
     return m < 0 ? 0 : m;
   }
+    /// A called customer who has not come after this many minutes may be a no-show.
+  static const noShowMinutes = 5;
+
+  static bool isNoShow(int? minutesSinceCalled,
+          {int threshold = noShowMinutes}) =>
+      minutesSinceCalled != null && minutesSinceCalled >= threshold;
 
   static int? average(int total, int samples) =>
       samples <= 0 ? null : (total / samples).round();

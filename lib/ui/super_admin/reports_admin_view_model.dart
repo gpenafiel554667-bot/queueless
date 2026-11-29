@@ -51,6 +51,6 @@ class ReportsAdminViewModel extends ChangeNotifier {
     _reportSub?.cancel();
     _feedbackSub?.cancel();
     setStatus.dispose();
-    super.dispose();
+    super.dispose();  
   }
 }

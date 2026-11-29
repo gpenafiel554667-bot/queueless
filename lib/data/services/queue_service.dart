@@ -22,7 +22,8 @@ class QueueService {
     return m;
   }
 
-  // Join queue
+  // Join queue. Two records are written together:
+  // the private ticket (queues) and the public line record (lines).
   Future<Map<String, dynamic>> joinQueue(String placeId,
       {bool priority = false}) async {
     final user = _auth.currentUser;
@@ -31,6 +32,7 @@ class QueueService {
     final placeRef = _db.collection('places').doc(placeId);
     final userRef = _db.collection('users').doc(user.uid);
     final ticketRef = _db.collection('queues').doc();
+    final lineRef = _db.collection('lines').doc(ticketRef.id);
 
     return _db.runTransaction<Map<String, dynamic>>((tx) async {
       final placeSnap = await tx.get(placeRef);
@@ -81,6 +83,15 @@ class QueueService {
       };
 
       tx.set(ticketRef, {...base, 'joinedAt': FieldValue.serverTimestamp()});
+
+      // Public line record: no account ID and no ticket number.
+      tx.set(lineRef, {
+        'placeId': placeId,
+        'seq': seq,
+        'priority': usePriority,
+        'status': 'waiting',
+      });
+
       tx.update(placeRef, {
         'lastSeq': seq,
         'waitingCount': FieldValue.increment(1),
@@ -93,7 +104,7 @@ class QueueService {
     });
   }
 
-  // Watch active ticket
+  // Watch the customer's own active ticket (private record).
   Stream<Map<String, dynamic>?> watchMyActiveTicket() {
     final uid = _auth.currentUser?.uid;
     if (uid == null) return Stream.value(null);
@@ -132,9 +143,10 @@ class QueueService {
     return ctrl.stream;
   }
 
-  // Watch waiting tickets
+  // Watch the waiting line of a place. This reads the public line records,
+  // so customers never see other people's tickets.
   Stream<List<Map<String, dynamic>>> watchWaitingTickets(String placeId) => _db
-      .collection('queues')
+      .collection('lines')
       .where('placeId', isEqualTo: placeId)
       .where('status', isEqualTo: 'waiting')
       .snapshots()
@@ -145,6 +157,7 @@ class QueueService {
     final user = _auth.currentUser;
     if (user == null) throw const AppException('Please log in again.');
     final ticketRef = _db.collection('queues').doc(ticketId);
+    final lineRef = _db.collection('lines').doc(ticketId);
 
     await _db.runTransaction((tx) async {
       final snap = await tx.get(ticketRef);
@@ -164,6 +177,7 @@ class QueueService {
         'leftBy': 'user',
         'finishedAt': FieldValue.serverTimestamp(),
       });
+      tx.update(lineRef, {'status': 'removed'});
       if (status == 'waiting') {
         tx.update(placeRef, {'waitingCount': FieldValue.increment(-1)});
       }

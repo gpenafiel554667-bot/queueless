@@ -29,10 +29,20 @@ import 'data/services/history_service.dart';
 import 'data/services/report_service.dart';
 import 'data/services/settings_service.dart';
 import 'ui/onboarding/onboarding_view_model.dart';
-
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    
+if (!kIsWeb) {
+  await FirebaseAppCheck.instance.activate(
+    providerAndroid: kReleaseMode
+        ? const AndroidPlayIntegrityProvider()
+        : const AndroidDebugProvider(),
+  );
+}
+
   final authRepo = AuthRepository(AuthService());
   final placeRepo = PlaceRepository(PlaceService());
   final queueRepo = QueueRepository(QueueService());

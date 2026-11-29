@@ -131,6 +131,14 @@ class ManageQueueScreen extends StatelessWidget {
               style: TextStyle(color: AppColors.muted)),
         if (cur != null) ...[
           const SizedBox(height: 16),
+          if (vm.calledMinutes != null) ...[
+            vm.noShowSuspected
+                ? HintLine(
+                    'Called ${vm.calledMinutes} min ago. If they are not here, tap Skip.')
+                : Text('Called ${vm.calledMinutes} min ago',
+                    style: const TextStyle(color: AppColors.muted)),
+            const SizedBox(height: 12),
+          ],
           Row(children: [
             Expanded(
               child: OutlinedButton(

@@ -16,9 +16,11 @@ class AdminViewModel extends ChangeNotifier {
     required AdminRepository admin,
     required PlaceRepository places,
     required List<String> allowedPlaceIds,
+    DateTime Function()? clock,
   })  : _admin = admin,
         _places = places,
-        _allowed = allowedPlaceIds {
+        _allowed = allowedPlaceIds,
+        _clock = clock ?? DateTime.now {
     callNext = Command0<void>(_callNext);
     finishCurrent = Command0<void>(() => _closeCurrent(TicketStatus.done));
     skipCurrent = Command0<void>(() => _closeCurrent(TicketStatus.skipped));
@@ -34,6 +36,11 @@ class AdminViewModel extends ChangeNotifier {
     setOpen = Command1<void, bool>(_setOpen);
     saveSettings = Command1<void, PlaceSettings>(_saveSettings);
     closeDay = Command0<void>(_closeDay);
+
+    // Refresh the "called X min ago" text while a ticket is being served.
+    _timer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (current?.calledAt != null) notifyListeners();
+    });
 
     _listSub = _places.watchPlaces().listen(
       (all) {
@@ -58,6 +65,7 @@ class AdminViewModel extends ChangeNotifier {
   final AdminRepository _admin;
   final PlaceRepository _places;
   final List<String> _allowed;
+  final DateTime Function() _clock;
 
   late final Command0<void> callNext;
   late final Command0<void> finishCurrent;
@@ -68,6 +76,7 @@ class AdminViewModel extends ChangeNotifier {
   late final Command1<void, PlaceSettings> saveSettings;
   late final Command0<void> closeDay;
 
+  Timer? _timer;
   StreamSubscription<List<Place>>? _listSub;
   StreamSubscription<Place?>? _placeSub;
   StreamSubscription<List<Ticket>>? _ticketSub;
@@ -93,6 +102,16 @@ class AdminViewModel extends ChangeNotifier {
     }
     return null;
   }
+
+  /// Minutes since the current ticket was called, or null if unknown.
+  int? get calledMinutes {
+    final at = current?.calledAt;
+    if (at == null) return null;
+    return QueueRules.minutesBetween(at, _clock());
+  }
+
+  /// The called customer may not be here (see QueueRules.noShowMinutes).
+  bool get noShowSuspected => QueueRules.isNoShow(calledMinutes);
 
   /// Waiting tickets in calling order (see QueueRules).
   List<Ticket> get waiting => QueueRules.sortWaiting(
@@ -184,6 +203,7 @@ class AdminViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _timer?.cancel();
     _listSub?.cancel();
     _placeSub?.cancel();
     _ticketSub?.cancel();
