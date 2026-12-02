@@ -114,20 +114,20 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
           const SizedBox(height: 12),
           Text(
             AppStrings.of(ctx).text('Login email'),
-            style: TextStyle(color: AppColors.muted),
+            style: TextStyle(color: context.queueLessColors.muted),
           ),
           SelectableText(
             c.ownerEmail,
-            style: const TextStyle(fontWeight: FontWeight.w700),
+            style: TextStyle(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
           Text(
             AppStrings.of(ctx).text('Temporary password'),
-            style: TextStyle(color: AppColors.muted),
+            style: TextStyle(color: context.queueLessColors.muted),
           ),
           SelectableText(
             c.tempPassword,
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
           ),
           const SizedBox(height: 12),
           Text(
@@ -234,12 +234,13 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
                               ),
                               selected: _ownerId == o.uid,
                               showCheckmark: false,
-                              selectedColor: AppColors.blue,
-                              backgroundColor: const Color(0xFFE8EBF1),
+                              selectedColor: context.queueLessColors.primary,
+                              backgroundColor:
+                                  context.queueLessColors.doneBackground,
                               labelStyle: TextStyle(
                                 color: _ownerId == o.uid
-                                    ? Colors.white
-                                    : AppColors.doneFg,
+                                    ? context.queueLessColors.onPrimary
+                                    : context.queueLessColors.doneForeground,
                                 fontWeight: FontWeight.w700,
                               ),
                               side: BorderSide.none,
@@ -276,7 +277,7 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
                   const SizedBox(height: 16),
                   Text(
                     strings.text('Type of business'),
-                    style: TextStyle(color: AppColors.muted),
+                    style: TextStyle(color: context.queueLessColors.muted),
                   ),
                   const SizedBox(height: 8),
                   BusinessTypePicker(
@@ -338,8 +339,8 @@ class _AddBusinessScreenState extends State<AddBusinessScreen> {
                     const SizedBox(height: 8),
                     Text(
                       error,
-                      style: const TextStyle(
-                        color: AppColors.skippedFg,
+                      style: TextStyle(
+                        color: context.queueLessColors.danger,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

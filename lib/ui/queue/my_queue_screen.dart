@@ -120,7 +120,7 @@ class _TicketView extends StatelessWidget {
             onPressed: () => Navigator.pop(ctx, true),
             child: Text(
               strings.text('Leave'),
-              style: TextStyle(color: AppColors.skippedFg),
+              style: TextStyle(color: context.queueLessColors.danger),
             ),
           ),
         ],
@@ -159,13 +159,13 @@ class _TicketView extends StatelessWidget {
               const SizedBox(height: 16),
               PulseGlow(
                 active: called,
-                color: AppColors.calledFg,
+                color: context.queueLessColors.calledForeground,
                 child: TicketCard(
                   child: Column(
                     children: [
                       Text(
                         strings.text('Your number'),
-                        style: TextStyle(color: AppColors.muted),
+                        style: TextStyle(color: context.queueLessColors.muted),
                       ),
                       const SizedBox(height: 8),
                       AnimatedQueueNumber(ticket.ticketNo),
@@ -182,6 +182,7 @@ class _TicketView extends StatelessWidget {
                         child: KeyedSubtree(
                           key: ValueKey(ticket.status),
                           child: ticketStatusTag(
+                            context,
                             ticket.status,
                             strings: strings,
                           ),
@@ -190,7 +191,7 @@ class _TicketView extends StatelessWidget {
                       const SizedBox(height: 12),
                       Text(
                         ticket.placeName,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                        style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ],
                   ),
@@ -214,8 +215,8 @@ class _TicketView extends StatelessWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: i < filled
-                              ? AppColors.blue
-                              : const Color(0xFFCBD5E1),
+                              ? context.queueLessColors.primary
+                              : context.queueLessColors.border,
                         ),
                       ),
                   ],
@@ -245,7 +246,7 @@ class _TicketView extends StatelessWidget {
                             .text('Estimated wait: about {minutes} min')
                             .replaceAll('{minutes}', '${vm.estimatedMinutes}'),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.muted),
+                  style: TextStyle(color: context.queueLessColors.muted),
                 ),
               ],
             ],
@@ -258,8 +259,11 @@ class _TicketView extends StatelessWidget {
             builder: (context, _) => OutlinedButton(
               onPressed: vm.leave.running ? null : () => _confirmLeave(context),
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.skippedFg,
-                side: const BorderSide(color: AppColors.skippedFg, width: 2),
+                foregroundColor: context.queueLessColors.danger,
+                side: BorderSide(
+                  color: context.queueLessColors.danger,
+                  width: 2,
+                ),
               ),
               child: Text(
                 vm.leave.running
@@ -289,18 +293,18 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.queueLessColors.surfaceRaised,
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: AppColors.line),
+      border: Border.all(color: context.queueLessColors.border),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: AppColors.muted)),
+        Text(label, style: TextStyle(color: context.queueLessColors.muted)),
         const SizedBox(height: 4),
         Text(
           value,
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
         ),
       ],
     ),

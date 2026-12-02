@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../data/models/place.dart';
 import '../theme/app_theme.dart';
 import 'place_image.dart';
@@ -14,10 +15,10 @@ class PlaceCard extends StatelessWidget {
     final open = place.acceptingQueue;
     final photo = place.mainPhoto;
     return Material(
-      color: Colors.white,
+      color: context.queueLessColors.surfaceRaised,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: Color(0xFFE3E7EF)),
+        side: BorderSide(color: context.queueLessColors.border),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
@@ -42,35 +43,56 @@ class PlaceCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(children: [
-                      Expanded(
-                        child: Text(place.name,
-                            style: const TextStyle(
-                                fontSize: 17, fontWeight: FontWeight.w700)),
-                      ),
-                      StatusTag(
-                        open ? 'Open' : 'Closed',
-                        open ? const Color(0xFFE0E8FF) : AppColors.doneBg,
-                        open ? const Color(0xFF1B3FCC) : AppColors.doneFg,
-                      ),
-                    ]),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            place.name,
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        StatusTag(
+                          open ? 'Open' : 'Closed',
+                          open
+                              ? context.queueLessColors.primarySoft
+                              : context.queueLessColors.doneBackground,
+                          open
+                              ? context.queueLessColors.primaryDark
+                              : context.queueLessColors.doneForeground,
+                        ),
+                      ],
+                    ),
                     const SizedBox(height: 4),
-                    Text(place.address,
-                        style: const TextStyle(
-                            color: AppColors.muted, fontSize: 14)),
+                    Text(
+                      place.address,
+                      style: TextStyle(
+                        color: context.queueLessColors.muted,
+                        fontSize: 14,
+                      ),
+                    ),
                     const SizedBox(height: 12),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       children: [
-                        Text(place.nowServing,
-                            style: const TextStyle(
-                                fontSize: 26,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: -1)),
+                        Text(
+                          place.nowServing,
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -1,
+                          ),
+                        ),
                         const SizedBox(width: 16),
-                        Text('${place.waitingCount} waiting',
-                            style: const TextStyle(color: AppColors.muted)),
+                        Text(
+                          '${place.waitingCount} waiting',
+                          style: TextStyle(
+                            color: context.queueLessColors.muted,
+                          ),
+                        ),
                       ],
                     ),
                   ],

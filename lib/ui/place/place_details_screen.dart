@@ -59,8 +59,8 @@ class _View extends StatelessWidget {
               SliverAppBar(
                 pinned: true,
                 expandedHeight: 260,
-                backgroundColor: AppColors.ink,
-                foregroundColor: Colors.white,
+                backgroundColor: context.queueLessColors.overlay,
+                foregroundColor: context.queueLessColors.onOverlay,
                 surfaceTintColor: Colors.transparent,
                 flexibleSpace: FlexibleSpaceBar(
                   background: _Gallery(
@@ -77,7 +77,7 @@ class _View extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       '${place.address} - ${place.type}',
-                      style: const TextStyle(color: AppColors.muted),
+                      style: TextStyle(color: context.queueLessColors.muted),
                     ),
                     const SizedBox(height: 20),
                     if (!place.acceptingQueue || place.isFull) ...[
@@ -101,7 +101,9 @@ class _View extends StatelessWidget {
                         children: [
                           Text(
                             strings.text('Now serving'),
-                            style: TextStyle(color: AppColors.muted),
+                            style: TextStyle(
+                              color: context.queueLessColors.muted,
+                            ),
                           ),
                           const SizedBox(height: 8),
                           QueueNumber(place.nowServing),
@@ -142,7 +144,10 @@ class _View extends StatelessWidget {
                       strings.text(
                         'We only keep your name and queue records (RA 10173).',
                       ),
-                      style: TextStyle(color: AppColors.muted, fontSize: 13),
+                      style: TextStyle(
+                        color: context.queueLessColors.muted,
+                        fontSize: 13,
+                      ),
                     ),
                   ]),
                 ),
@@ -153,7 +158,7 @@ class _View extends StatelessWidget {
     return Scaffold(
       appBar: place == null
           ? AppBar(
-              backgroundColor: AppColors.bg,
+              backgroundColor: context.queueLessColors.background,
               surfaceTintColor: Colors.transparent,
             )
           : null,
@@ -175,7 +180,7 @@ class _JoinAction extends StatelessWidget {
   Widget build(BuildContext context) => SafeArea(
     top: false,
     child: Material(
-      color: AppColors.bg,
+      color: context.queueLessColors.background,
       elevation: 8,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
@@ -196,8 +201,8 @@ class _JoinAction extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Text(
                       result.error.toString(),
-                      style: const TextStyle(
-                        color: AppColors.skippedFg,
+                      style: TextStyle(
+                        color: context.queueLessColors.danger,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -251,18 +256,18 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.queueLessColors.surfaceRaised,
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: const Color(0xFFE3E7EF)),
+      border: Border.all(color: context.queueLessColors.border),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: AppColors.muted)),
+        Text(label, style: TextStyle(color: context.queueLessColors.muted)),
         const SizedBox(height: 4),
         Text(
           value,
-          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
         ),
       ],
     ),
@@ -373,13 +378,13 @@ class _GalleryState extends State<_Gallery> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: AppColors.ink,
+            color: context.queueLessColors.overlay,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
             '${_i + 1}/$_count',
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: context.queueLessColors.onOverlay,
               fontSize: 12,
               fontWeight: FontWeight.w700,
             ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../theme/app_theme.dart';
 
 class AppLogo extends StatelessWidget {
@@ -7,16 +8,19 @@ class AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        label: 'QueueLess logo',
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: AppColors.blue,
-            borderRadius: BorderRadius.circular(size * 0.27),
-          ),
-          child: Icon(Icons.confirmation_number,
-              size: size * 0.55, color: Colors.white),
-        ),
-      );
+    label: 'QueueLess logo',
+    child: Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: context.queueLessColors.primary,
+        borderRadius: BorderRadius.circular(size * 0.27),
+      ),
+      child: Icon(
+        Icons.confirmation_number,
+        size: size * 0.55,
+        color: Colors.white,
+      ),
+    ),
+  );
 }

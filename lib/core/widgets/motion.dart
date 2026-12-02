@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+
 import 'ticket_card.dart';
 
 Duration motionDuration(BuildContext context, Duration duration) =>
@@ -213,10 +215,10 @@ class _SkeletonBoxState extends State<SkeletonBox>
           gradient: LinearGradient(
             begin: Alignment(x - 1, 0),
             end: Alignment(x + 1, 0),
-            colors: const [
-              Color(0xFFE8EBF1),
-              Color(0xFFF6F8FB),
-              Color(0xFFE8EBF1),
+            colors: [
+              context.queueLessColors.doneBackground,
+              context.queueLessColors.surfaceRaised,
+              context.queueLessColors.doneBackground,
             ],
             stops: const [0.2, 0.5, 0.8],
           ),

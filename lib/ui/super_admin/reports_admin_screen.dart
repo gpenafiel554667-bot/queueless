@@ -25,9 +25,9 @@ class _ReportsAdminScreenState extends State<ReportsAdminScreen> {
       d == null ? '' : DateFormat('MMM d, h:mm a').format(d);
 
   BoxDecoration get _card => BoxDecoration(
-    color: Colors.white,
+    color: context.queueLessColors.surfaceRaised,
     borderRadius: BorderRadius.circular(20),
-    border: Border.all(color: const Color(0xFFE3E7EF)),
+    border: Border.all(color: context.queueLessColors.border),
   );
 
   Widget _report(BuildContext context, ReportsAdminViewModel vm, Report r) {
@@ -43,13 +43,10 @@ class _ReportsAdminScreenState extends State<ReportsAdminScreen> {
               Expanded(
                 child: Text(
                   strings.text(r.category.label),
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
               ),
-              reportStatusTag(r.status, strings: strings),
+              reportStatusTag(context, r.status, strings: strings),
             ],
           ),
           const SizedBox(height: 6),
@@ -59,7 +56,10 @@ class _ReportsAdminScreenState extends State<ReportsAdminScreen> {
             '${strings.text(r.role == 'admin' ? 'Business admin' : 'Customer')}'
             '${r.email.isEmpty ? '' : ' - ${r.email}'}'
             '${_when(r.createdAt).isEmpty ? '' : ' - ${_when(r.createdAt)}'}',
-            style: const TextStyle(color: AppColors.muted, fontSize: 13),
+            style: TextStyle(
+              color: context.queueLessColors.muted,
+              fontSize: 13,
+            ),
           ),
           const SizedBox(height: 12),
           ListenableBuilder(
@@ -73,10 +73,12 @@ class _ReportsAdminScreenState extends State<ReportsAdminScreen> {
                     label: Text(strings.text(s.label)),
                     selected: r.status == s,
                     showCheckmark: false,
-                    selectedColor: AppColors.blue,
-                    backgroundColor: const Color(0xFFE8EBF1),
+                    selectedColor: context.queueLessColors.primary,
+                    backgroundColor: context.queueLessColors.doneBackground,
                     labelStyle: TextStyle(
-                      color: r.status == s ? Colors.white : AppColors.doneFg,
+                      color: r.status == s
+                          ? context.queueLessColors.onPrimary
+                          : context.queueLessColors.doneForeground,
                       fontWeight: FontWeight.w700,
                     ),
                     side: BorderSide.none,
@@ -112,12 +114,17 @@ class _ReportsAdminScreenState extends State<ReportsAdminScreen> {
                 Icon(
                   i <= f.rating ? Icons.star : Icons.star_border,
                   size: 20,
-                  color: i <= f.rating ? AppColors.waitingFg : AppColors.muted,
+                  color: i <= f.rating
+                      ? context.queueLessColors.waitingForeground
+                      : context.queueLessColors.muted,
                 ),
               const Spacer(),
               Text(
                 _when(f.createdAt),
-                style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                style: TextStyle(
+                  color: context.queueLessColors.muted,
+                  fontSize: 13,
+                ),
               ),
             ],
           ),
@@ -128,7 +135,10 @@ class _ReportsAdminScreenState extends State<ReportsAdminScreen> {
           const SizedBox(height: 6),
           Text(
             strings.text(f.role == 'admin' ? 'Business admin' : 'Customer'),
-            style: const TextStyle(color: AppColors.muted, fontSize: 13),
+            style: TextStyle(
+              color: context.queueLessColors.muted,
+              fontSize: 13,
+            ),
           ),
         ],
       ),
@@ -212,7 +222,7 @@ class _ReportsAdminScreenState extends State<ReportsAdminScreen> {
                 strings
                     .text('{count} not fixed yet')
                     .replaceAll('{count}', '${vm.openCount}'),
-                style: const TextStyle(color: AppColors.muted),
+                style: TextStyle(color: context.queueLessColors.muted),
               ),
               const SizedBox(height: 16),
               SegmentedButton<int>(

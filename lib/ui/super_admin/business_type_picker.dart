@@ -44,10 +44,12 @@ class _BusinessTypePickerState extends State<BusinessTypePicker> {
     label: Text(label),
     selected: selected,
     showCheckmark: false,
-    selectedColor: AppColors.blue,
-    backgroundColor: const Color(0xFFE8EBF1),
+    selectedColor: context.queueLessColors.primary,
+    backgroundColor: context.queueLessColors.doneBackground,
     labelStyle: TextStyle(
-      color: selected ? Colors.white : AppColors.doneFg,
+      color: selected
+          ? context.queueLessColors.onPrimary
+          : context.queueLessColors.doneForeground,
       fontWeight: FontWeight.w700,
     ),
     side: BorderSide.none,

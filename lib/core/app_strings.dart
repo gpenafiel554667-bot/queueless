@@ -361,6 +361,7 @@ class AppStrings {
     'Deleting...': 'Binubura…',
     'Delete my account': 'Burahin ang account ko',
     'Keep my account': 'Panatilihin ang account ko',
+    'Dark mode': 'Madilim na tema',
     'Terms and Conditions': 'Mga Tuntunin at Kondisyon',
     'Version {version} - for business partners':
         'Bersyon {version} - para sa mga kasosyo sa negosyo',
@@ -707,6 +708,7 @@ class AppStrings {
     'Deleting...': 'Gina-delete…',
     'Delete my account': 'Tangtangon ang akong account',
     'Keep my account': 'Ibilin ang akong account',
+    'Dark mode': 'Ngitngit nga tema',
     'Terms and Conditions': 'Mga kondisyon ug kasabutan',
     'Version {version} - for business partners':
         'Bersyon {version} - para sa mga kauban sa negosyo',

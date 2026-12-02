@@ -24,7 +24,9 @@ class PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FilledButton(
     style: danger
-        ? FilledButton.styleFrom(backgroundColor: AppColors.skippedFg)
+        ? FilledButton.styleFrom(
+            backgroundColor: context.queueLessColors.danger,
+          )
         : null,
     // While loading, taps are ignored but the button keeps its color.
     onPressed: onPressed == null ? null : (loading ? () {} : onPressed),
@@ -35,12 +37,12 @@ class PrimaryButton extends StatelessWidget {
               key: const ValueKey('loading'),
               mainAxisSize: MainAxisSize.min,
               children: [
-                const SizedBox(
+                SizedBox(
                   width: 20,
                   height: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2.5,
-                    color: Colors.white,
+                    color: context.queueLessColors.onPrimary,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -109,13 +111,13 @@ class AppLink extends StatelessWidget {
     child: TextButton(
       onPressed: onPressed,
       style: TextButton.styleFrom(
-        foregroundColor: color ?? AppColors.blue,
+        foregroundColor: color ?? context.queueLessColors.primary,
         minimumSize: const Size(48, 48),
         padding: const EdgeInsets.symmetric(horizontal: 8),
       ),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           decoration: TextDecoration.underline,
           decorationThickness: 1.5,
           fontWeight: FontWeight.w600,

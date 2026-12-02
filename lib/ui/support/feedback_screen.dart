@@ -61,7 +61,7 @@ class _ViewState extends State<_View> {
     final strings = AppStrings.of(context);
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.bg,
+        backgroundColor: context.queueLessColors.background,
         surfaceTintColor: Colors.transparent,
         title: Text(strings.text('Send feedback')),
       ),
@@ -91,8 +91,8 @@ class _ViewState extends State<_View> {
                           icon: Icon(
                             i <= _rating ? Icons.star : Icons.star_border,
                             color: i <= _rating
-                                ? AppColors.waitingFg
-                                : AppColors.muted,
+                                ? context.queueLessColors.waitingForeground
+                                : context.queueLessColors.muted,
                           ),
                         ),
                     ],
@@ -109,8 +109,8 @@ class _ViewState extends State<_View> {
                     const SizedBox(height: 16),
                     Text(
                       r.error.toString(),
-                      style: const TextStyle(
-                        color: AppColors.skippedFg,
+                      style: TextStyle(
+                        color: context.queueLessColors.danger,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

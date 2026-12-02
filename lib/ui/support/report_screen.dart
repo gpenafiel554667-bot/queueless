@@ -65,7 +65,7 @@ class _ViewState extends State<_View> {
     final email = context.read<AuthViewModel>().user?.email ?? '';
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.bg,
+        backgroundColor: context.queueLessColors.background,
         surfaceTintColor: Colors.transparent,
         actions: [
           TextButton(
@@ -89,21 +89,21 @@ class _ViewState extends State<_View> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: AppColors.skippedBg,
+                      color: context.queueLessColors.dangerSoft,
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Row(
                       children: [
                         Icon(
                           Icons.report_problem_outlined,
-                          color: AppColors.skippedFg,
+                          color: context.queueLessColors.danger,
                         ),
                         SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             strings.text('Something wrong? Tell us.'),
                             style: TextStyle(
-                              color: AppColors.skippedFg,
+                              color: context.queueLessColors.danger,
                               fontWeight: FontWeight.w700,
                               fontSize: 16,
                             ),
@@ -115,7 +115,7 @@ class _ViewState extends State<_View> {
                   const SizedBox(height: 24),
                   Text(
                     strings.text('What kind of problem?'),
-                    style: TextStyle(color: AppColors.muted),
+                    style: TextStyle(color: context.queueLessColors.muted),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
@@ -127,12 +127,13 @@ class _ViewState extends State<_View> {
                           label: Text(strings.text(c.label)),
                           selected: _category == c,
                           showCheckmark: false,
-                          selectedColor: AppColors.skippedFg,
-                          backgroundColor: const Color(0xFFE8EBF1),
+                          selectedColor: context.queueLessColors.danger,
+                          backgroundColor:
+                              context.queueLessColors.doneBackground,
                           labelStyle: TextStyle(
                             color: _category == c
-                                ? Colors.white
-                                : AppColors.doneFg,
+                                ? context.queueLessColors.onPrimary
+                                : context.queueLessColors.doneForeground,
                             fontWeight: FontWeight.w700,
                           ),
                           side: BorderSide.none,
@@ -159,8 +160,8 @@ class _ViewState extends State<_View> {
                     const SizedBox(height: 16),
                     Text(
                       r.error.toString(),
-                      style: const TextStyle(
-                        color: AppColors.skippedFg,
+                      style: TextStyle(
+                        color: context.queueLessColors.danger,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -168,7 +169,7 @@ class _ViewState extends State<_View> {
                   const SizedBox(height: 24),
                   FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.skippedFg,
+                      backgroundColor: context.queueLessColors.danger,
                     ),
                     onPressed: vm.send.running ? null : _submit,
                     child: Text(

@@ -52,7 +52,7 @@ class _ViewState extends State<_View> {
     final strings = AppStrings.of(context);
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.bg,
+        backgroundColor: context.queueLessColors.background,
         surfaceTintColor: Colors.transparent,
       ),
       body: SafeArea(
@@ -97,8 +97,8 @@ class _ViewState extends State<_View> {
                     const SizedBox(height: 16),
                     Text(
                       r.error.toString(),
-                      style: const TextStyle(
-                        color: AppColors.skippedFg,
+                      style: TextStyle(
+                        color: context.queueLessColors.danger,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -106,7 +106,7 @@ class _ViewState extends State<_View> {
                   const SizedBox(height: 24),
                   FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.skippedFg,
+                      backgroundColor: context.queueLessColors.danger,
                     ),
                     onPressed: vm.delete.running ? null : _submit,
                     child: Text(

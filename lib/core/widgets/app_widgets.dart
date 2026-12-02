@@ -51,7 +51,7 @@ class _AppTextFieldState extends State<AppTextField> {
       children: [
         Text(
           widget.label,
-          style: const TextStyle(color: AppColors.muted, fontSize: 14),
+          style: TextStyle(color: context.queueLessColors.muted, fontSize: 14),
         ),
         const SizedBox(height: 8),
         TextField(
@@ -66,24 +66,24 @@ class _AppTextFieldState extends State<AppTextField> {
           textCapitalization: widget.textCapitalization,
           onSubmitted: widget.onSubmitted,
           autofillHints: widget.autofillHints,
-          style: const TextStyle(fontSize: 16),
+          style: TextStyle(fontSize: 16),
           decoration: InputDecoration(
             filled: true,
-            fillColor: Colors.white,
+            fillColor: context.queueLessColors.surface,
             hintText: widget.hint,
-            hintStyle: const TextStyle(color: Color(0xFF64748B)),
+            hintStyle: TextStyle(color: context.queueLessColors.placeholder),
             helperText: widget.helper,
-            helperStyle: const TextStyle(color: AppColors.muted),
+            helperStyle: TextStyle(color: context.queueLessColors.muted),
             errorText: widget.errorText,
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 16,
               vertical: 16,
             ),
-            enabledBorder: _border(const Color(0xFFD5DBE8)),
-            disabledBorder: _border(const Color(0xFFE3E7EF)),
-            focusedBorder: _border(AppColors.blue, 2),
-            errorBorder: _border(AppColors.skippedFg),
-            focusedErrorBorder: _border(AppColors.skippedFg, 2),
+            enabledBorder: _border(context.queueLessColors.border),
+            disabledBorder: _border(context.queueLessColors.border),
+            focusedBorder: _border(context.queueLessColors.primary, 2),
+            errorBorder: _border(context.queueLessColors.danger),
+            focusedErrorBorder: _border(context.queueLessColors.danger, 2),
             suffixIcon: widget.password
                 ? IconButton(
                     tooltip: _hidden ? 'Show password' : 'Hide password',
@@ -108,18 +108,21 @@ class HintLine extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
     decoration: BoxDecoration(
-      color: const Color(0xFFE8EEFF),
+      color: context.queueLessColors.primarySoft,
       borderRadius: BorderRadius.circular(14),
     ),
     child: Row(
       children: [
-        const CircleAvatar(radius: 4, backgroundColor: AppColors.blue),
+        CircleAvatar(
+          radius: 4,
+          backgroundColor: context.queueLessColors.primary,
+        ),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
-              color: Color(0xFF1B2A6B),
+            style: TextStyle(
+              color: context.queueLessColors.primaryDark,
               fontWeight: FontWeight.w600,
               fontSize: 15,
             ),
@@ -142,19 +145,23 @@ class ErrorBanner extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.skippedBg,
+        color: context.queueLessColors.dangerSoft,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_outline, color: AppColors.skippedFg, size: 20),
+          Icon(
+            Icons.error_outline,
+            color: context.queueLessColors.danger,
+            size: 20,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
-                color: AppColors.skippedFg,
+              style: TextStyle(
+                color: context.queueLessColors.danger,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -177,23 +184,23 @@ class SuccessBanner extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.calledBg,
+        color: context.queueLessColors.calledBackground,
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+          Icon(
             Icons.check_circle_outline,
-            color: AppColors.calledFg,
+            color: context.queueLessColors.calledForeground,
             size: 20,
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
-                color: AppColors.calledFg,
+              style: TextStyle(
+                color: context.queueLessColors.calledForeground,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -212,12 +219,16 @@ class OrDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      const Expanded(child: Divider(color: Color(0xFFD5DBE8), thickness: 1)),
+      Expanded(
+        child: Divider(color: context.queueLessColors.border, thickness: 1),
+      ),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Text(text, style: AppText.caption),
       ),
-      const Expanded(child: Divider(color: Color(0xFFD5DBE8), thickness: 1)),
+      Expanded(
+        child: Divider(color: context.queueLessColors.border, thickness: 1),
+      ),
     ],
   );
 }

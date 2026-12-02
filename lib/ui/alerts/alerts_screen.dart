@@ -14,28 +14,29 @@ import 'alerts_view_model.dart';
 class AlertsScreen extends StatelessWidget {
   const AlertsScreen({super.key});
 
-  StatusTag _tag(AlertKind k, AppStrings strings) => switch (k) {
-    AlertKind.almost => StatusTag(
-      strings.text('Soon'),
-      AppColors.waitingBg,
-      AppColors.waitingFg,
-    ),
-    AlertKind.called => StatusTag(
-      strings.text('Called'),
-      AppColors.calledBg,
-      AppColors.calledFg,
-    ),
-    AlertKind.done => StatusTag(
-      strings.text('Done'),
-      AppColors.doneBg,
-      AppColors.doneFg,
-    ),
-    AlertKind.skipped => StatusTag(
-      strings.text('Skipped'),
-      AppColors.skippedBg,
-      AppColors.skippedFg,
-    ),
-  };
+  StatusTag _tag(BuildContext context, AlertKind k, AppStrings strings) =>
+      switch (k) {
+        AlertKind.almost => StatusTag(
+          strings.text('Soon'),
+          context.queueLessColors.waitingBackground,
+          context.queueLessColors.waitingForeground,
+        ),
+        AlertKind.called => StatusTag(
+          strings.text('Called'),
+          context.queueLessColors.calledBackground,
+          context.queueLessColors.calledForeground,
+        ),
+        AlertKind.done => StatusTag(
+          strings.text('Done'),
+          context.queueLessColors.doneBackground,
+          context.queueLessColors.doneForeground,
+        ),
+        AlertKind.skipped => StatusTag(
+          strings.text('Skipped'),
+          context.queueLessColors.dangerSoft,
+          context.queueLessColors.danger,
+        ),
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -52,15 +53,12 @@ class AlertsScreen extends StatelessWidget {
             children: [
               Text(
                 strings.text('Alerts'),
-                style: const TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 16),
               Text(
                 strings.text('Alert me when this many people are ahead'),
-                style: const TextStyle(fontWeight: FontWeight.w700),
+                style: TextStyle(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
               ListenableBuilder(
@@ -76,12 +74,12 @@ class AlertsScreen extends StatelessWidget {
                         ),
                         selected: vm.ahead == n,
                         showCheckmark: false,
-                        selectedColor: AppColors.blue,
-                        backgroundColor: const Color(0xFFE8EBF1),
+                        selectedColor: context.queueLessColors.primary,
+                        backgroundColor: context.queueLessColors.doneBackground,
                         labelStyle: TextStyle(
                           color: vm.ahead == n
-                              ? Colors.white
-                              : AppColors.doneFg,
+                              ? context.queueLessColors.onPrimary
+                              : context.queueLessColors.doneForeground,
                           fontWeight: FontWeight.w700,
                         ),
                         side: BorderSide.none,
@@ -121,10 +119,10 @@ class AlertsScreen extends StatelessWidget {
                           return Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: context.queueLessColors.surfaceRaised,
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
-                                color: const Color(0xFFE3E7EF),
+                                color: context.queueLessColors.border,
                               ),
                             ),
                             child: Row(
@@ -136,7 +134,7 @@ class AlertsScreen extends StatelessWidget {
                                     children: [
                                       Text(
                                         strings.text(a.title),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontWeight: FontWeight.w700,
                                         ),
                                       ),
@@ -145,8 +143,8 @@ class AlertsScreen extends StatelessWidget {
                                       const SizedBox(height: 4),
                                       Text(
                                         DateFormat('h:mm a').format(a.at),
-                                        style: const TextStyle(
-                                          color: AppColors.muted,
+                                        style: TextStyle(
+                                          color: context.queueLessColors.muted,
                                           fontSize: 13,
                                         ),
                                       ),
@@ -154,7 +152,7 @@ class AlertsScreen extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 8),
-                                _tag(a.kind, strings),
+                                _tag(context, a.kind, strings),
                               ],
                             ),
                           );

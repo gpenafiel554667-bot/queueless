@@ -94,9 +94,9 @@ class BusinessesScreen extends StatelessWidget {
           return Container(
             padding: const EdgeInsets.fromLTRB(16, 16, 4, 16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.queueLessColors.surfaceRaised,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE3E7EF)),
+              border: Border.all(color: context.queueLessColors.border),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -110,7 +110,7 @@ class BusinessesScreen extends StatelessWidget {
                           Expanded(
                             child: Text(
                               p.name,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -120,25 +120,25 @@ class BusinessesScreen extends StatelessWidget {
                           if (p.suspended)
                             StatusTag(
                               strings.text('Suspended'),
-                              AppColors.skippedBg,
-                              AppColors.skippedFg,
+                              context.queueLessColors.dangerSoft,
+                              context.queueLessColors.danger,
                             )
                           else
                             StatusTag(
                               strings.text(p.isOpen ? 'Open' : 'Closed'),
                               p.isOpen
-                                  ? const Color(0xFFE0E8FF)
-                                  : AppColors.doneBg,
+                                  ? context.queueLessColors.primarySoft
+                                  : context.queueLessColors.doneBackground,
                               p.isOpen
-                                  ? const Color(0xFF1B3FCC)
-                                  : AppColors.doneFg,
+                                  ? context.queueLessColors.primaryDark
+                                  : context.queueLessColors.doneForeground,
                             ),
                         ],
                       ),
                       const SizedBox(height: 4),
                       Text(
                         '${p.address} - ${p.type}',
-                        style: const TextStyle(color: AppColors.muted),
+                        style: TextStyle(color: context.queueLessColors.muted),
                       ),
                       const SizedBox(height: 8),
                       Text(
@@ -155,7 +155,7 @@ class BusinessesScreen extends StatelessWidget {
                                         )
                                         .join(', '),
                                   ),
-                        style: const TextStyle(fontSize: 14),
+                        style: TextStyle(fontSize: 14),
                       ),
                     ],
                   ),
@@ -218,7 +218,7 @@ class BusinessesScreen extends StatelessWidget {
                   IconButton(
                     tooltip: strings.text('Log out'),
                     onPressed: auth.signOut,
-                    icon: const Icon(Icons.logout),
+                    icon: Icon(Icons.logout),
                   ),
                 ],
               ),
@@ -268,7 +268,7 @@ class _EditPlaceDialogState extends State<_EditPlaceDialog> {
           const SizedBox(height: 16),
           Text(
             strings.text('Type of business'),
-            style: TextStyle(color: AppColors.muted),
+            style: TextStyle(color: context.queueLessColors.muted),
           ),
           const SizedBox(height: 8),
           BusinessTypePicker(

@@ -3,6 +3,7 @@ import 'package:queueless/core/app_strings.dart';
 import 'package:queueless/data/repositories/settings_repository.dart';
 import 'package:queueless/data/services/settings_service.dart';
 import 'package:queueless/ui/shared/language_view_model.dart';
+import 'package:queueless/ui/shared/appearance_view_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -67,5 +68,29 @@ void main() {
         restored.dispose();
       },
     );
+  });
+
+  group('AppearanceViewModel', () {
+    test('saves and restores the dark-mode choice', () async {
+      SharedPreferences.setMockInitialValues({});
+      final settings = SettingsRepository(SettingsService());
+      final vm = AppearanceViewModel(settings);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(vm.loaded, isTrue);
+      expect(vm.darkMode, isFalse);
+      await vm.setDarkMode(true);
+      expect(vm.darkMode, isTrue);
+      expect(
+        (await SharedPreferences.getInstance()).getBool('dark_mode'),
+        isTrue,
+      );
+
+      final restored = AppearanceViewModel(settings);
+      await Future<void>.delayed(Duration.zero);
+      expect(restored.darkMode, isTrue);
+      vm.dispose();
+      restored.dispose();
+    });
   });
 }

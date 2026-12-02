@@ -87,8 +87,8 @@ class ManageQueueScreen extends StatelessWidget {
                     ),
                     Text(
                       '${vm.waitingCount}',
-                      style: const TextStyle(
-                        color: AppColors.muted,
+                      style: TextStyle(
+                        color: context.queueLessColors.muted,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -98,7 +98,7 @@ class ManageQueueScreen extends StatelessWidget {
                 if (vm.waiting.isEmpty)
                   Text(
                     strings.text('Waiting tickets will appear here.'),
-                    style: TextStyle(color: AppColors.muted),
+                    style: TextStyle(color: context.queueLessColors.muted),
                   )
                 else
                   for (var i = 0; i < vm.waiting.length; i++)
@@ -142,7 +142,7 @@ class ManageQueueScreen extends StatelessWidget {
               if (vm.place != null)
                 Text(
                   vm.place!.name,
-                  style: const TextStyle(color: AppColors.muted),
+                  style: TextStyle(color: context.queueLessColors.muted),
                 ),
               const SizedBox(height: 16),
               Expanded(child: body),
@@ -157,8 +157,8 @@ class ManageQueueScreen extends StatelessWidget {
     final cur = vm.current;
     final red = OutlinedButton.styleFrom(
       minimumSize: const Size.fromHeight(48),
-      foregroundColor: AppColors.skippedFg,
-      side: const BorderSide(color: AppColors.skippedFg),
+      foregroundColor: context.queueLessColors.danger,
+      side: BorderSide(color: context.queueLessColors.danger),
     );
     return TicketCard(
       child: Column(
@@ -166,7 +166,7 @@ class ManageQueueScreen extends StatelessWidget {
           Text(
             AppStrings.of(context).text('NOW SERVING'),
             style: TextStyle(
-              color: AppColors.muted,
+              color: context.queueLessColors.muted,
               fontSize: 13,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.1,
@@ -180,19 +180,23 @@ class ManageQueueScreen extends StatelessWidget {
               spacing: 8,
               alignment: WrapAlignment.center,
               children: [
-                ticketStatusTag(cur.status, strings: AppStrings.of(context)),
+                ticketStatusTag(
+                  context,
+                  cur.status,
+                  strings: AppStrings.of(context),
+                ),
                 if (cur.priority)
                   StatusTag(
                     AppStrings.of(context).text('Priority'),
-                    Color(0xFFE0E8FF),
-                    Color(0xFF1B3FCC),
+                    context.queueLessColors.primarySoft,
+                    context.queueLessColors.primaryDark,
                   ),
               ],
             )
           else
             Text(
               AppStrings.of(context).text('No ticket is being served.'),
-              style: TextStyle(color: AppColors.muted),
+              style: TextStyle(color: context.queueLessColors.muted),
             ),
           if (cur != null) ...[
             const SizedBox(height: 16),
@@ -209,7 +213,7 @@ class ManageQueueScreen extends StatelessWidget {
                       AppStrings.of(context)
                           .text('Called {minutes} min ago')
                           .replaceAll('{minutes}', '${vm.calledMinutes}'),
-                      style: const TextStyle(color: AppColors.muted),
+                      style: TextStyle(color: context.queueLessColors.muted),
                     ),
               const SizedBox(height: 12),
             ],
@@ -220,7 +224,7 @@ class ManageQueueScreen extends StatelessWidget {
               onPressed: busy
                   ? null
                   : () => runCommand(context, vm.finishCurrent),
-              icon: const Icon(Icons.check_circle_outline),
+              icon: Icon(Icons.check_circle_outline),
               label: Text(AppStrings.of(context).text('Done')),
             ),
             const SizedBox(height: 8),
@@ -318,9 +322,9 @@ class ManageQueueScreen extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.queueLessColors.surfaceRaised,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE3E7EF)),
+        border: Border.all(color: context.queueLessColors.border),
       ),
       child: Row(
         children: [
@@ -328,14 +332,14 @@ class ManageQueueScreen extends StatelessWidget {
             width: 36,
             height: 36,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(
-              color: AppColors.blueSoft,
+            decoration: BoxDecoration(
+              color: context.queueLessColors.primarySoft,
               shape: BoxShape.circle,
             ),
             child: Text(
               '$position',
-              style: const TextStyle(
-                color: AppColors.blueDark,
+              style: TextStyle(
+                color: context.queueLessColors.primaryDark,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -343,14 +347,14 @@ class ManageQueueScreen extends StatelessWidget {
           const SizedBox(width: 12),
           Text(
             t.ticketNo,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
           ),
           if (t.priority) ...[
             const SizedBox(width: 8),
             StatusTag(
               strings.text('Priority'),
-              Color(0xFFE0E8FF),
-              Color(0xFF1B3FCC),
+              context.queueLessColors.primarySoft,
+              context.queueLessColors.primaryDark,
             ),
           ],
           const Spacer(),
@@ -359,7 +363,7 @@ class ManageQueueScreen extends StatelessWidget {
                 .text('Remove {ticket}')
                 .replaceAll('{ticket}', t.ticketNo),
             onPressed: busy ? null : () => _removeWaiting(context, vm, t),
-            icon: const Icon(Icons.close),
+            icon: Icon(Icons.close),
           ),
         ],
       ),

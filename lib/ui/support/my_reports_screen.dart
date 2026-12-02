@@ -50,9 +50,9 @@ class _View extends StatelessWidget {
           return Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.queueLessColors.surfaceRaised,
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: const Color(0xFFE3E7EF)),
+              border: Border.all(color: context.queueLessColors.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,14 +62,14 @@ class _View extends StatelessWidget {
                     Expanded(
                       child: Text(
                         strings.text(r.category.label),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
                     const SizedBox(width: 8),
-                    reportStatusTag(r.status, strings: strings),
+                    reportStatusTag(context, r.status, strings: strings),
                   ],
                 ),
                 const SizedBox(height: 6),
@@ -78,8 +78,8 @@ class _View extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     DateFormat('MMM d, h:mm a').format(r.createdAt!),
-                    style: const TextStyle(
-                      color: AppColors.muted,
+                    style: TextStyle(
+                      color: context.queueLessColors.muted,
                       fontSize: 13,
                     ),
                   ),
@@ -92,7 +92,7 @@ class _View extends StatelessWidget {
     }
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.bg,
+        backgroundColor: context.queueLessColors.background,
         surfaceTintColor: Colors.transparent,
         title: Text(strings.text('My reports')),
       ),

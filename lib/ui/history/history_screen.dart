@@ -50,7 +50,7 @@ class _View extends StatelessWidget {
     }
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.bg,
+        backgroundColor: context.queueLessColors.background,
         surfaceTintColor: Colors.transparent,
         title: Text(strings.text('Queue history')),
       ),
@@ -74,10 +74,10 @@ class _Card extends StatelessWidget {
         ? ''
         : DateFormat('MMM d, h:mm a').format(ticket.joinedAt!);
     return Material(
-      color: Colors.white,
+      color: context.queueLessColors.surfaceRaised,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: Color(0xFFE3E7EF)),
+        side: BorderSide(color: context.queueLessColors.border),
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
@@ -96,7 +96,7 @@ class _Card extends StatelessWidget {
                   children: [
                     Text(
                       ticket.ticketNo,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w700,
                       ),
@@ -104,13 +104,13 @@ class _Card extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       ticket.placeName,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
+                      style: TextStyle(fontWeight: FontWeight.w600),
                     ),
                     if (when.isNotEmpty)
                       Text(
                         when,
-                        style: const TextStyle(
-                          color: AppColors.muted,
+                        style: TextStyle(
+                          color: context.queueLessColors.muted,
                           fontSize: 13,
                         ),
                       ),
@@ -118,7 +118,11 @@ class _Card extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              ticketStatusTag(ticket.status, strings: AppStrings.of(context)),
+              ticketStatusTag(
+                context,
+                ticket.status,
+                strings: AppStrings.of(context),
+              ),
             ],
           ),
         ),

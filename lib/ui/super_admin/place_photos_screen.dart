@@ -88,13 +88,13 @@ class _View extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.ink,
+                  color: context.queueLessColors.overlay,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   strings.text('Main'),
                   style: TextStyle(
-                    color: Colors.white,
+                    color: context.queueLessColors.onOverlay,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
@@ -107,7 +107,7 @@ class _View extends StatelessWidget {
             child: IconButton.filledTonal(
               tooltip: strings.text('Remove photo'),
               onPressed: busy ? null : () => _remove(context, vm, url),
-              icon: const Icon(Icons.close),
+              icon: Icon(Icons.close),
             ),
           ),
           if (index != 0)
@@ -172,7 +172,7 @@ class _View extends StatelessWidget {
                     )
                     .replaceAll('{count}', '${urls.length}')
                     .replaceAll('{max}', '${PhotoRules.maxPhotos}'),
-                style: const TextStyle(color: AppColors.muted),
+                style: TextStyle(color: context.queueLessColors.muted),
               ),
               const SizedBox(height: 12),
               Expanded(
@@ -215,7 +215,7 @@ class _View extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.bg,
+        backgroundColor: context.queueLessColors.background,
         surfaceTintColor: Colors.transparent,
         title: Text(place?.name ?? strings.text('Photos')),
       ),

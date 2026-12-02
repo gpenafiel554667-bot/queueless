@@ -1,14 +1,16 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../../core/command.dart';
 import '../../core/result.dart';
 import '../../core/theme/app_theme.dart';
 
-Future<bool> confirmDialog(BuildContext context,
-    {required String title,
-    required String message,
-    required String action}) async {
+Future<bool> confirmDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String action,
+}) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
@@ -16,12 +18,16 @@ Future<bool> confirmDialog(BuildContext context,
       content: Text(message),
       actions: [
         TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel')),
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Cancel'),
+        ),
         TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(action,
-                style: const TextStyle(color: AppColors.skippedFg))),
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(
+            action,
+            style: TextStyle(color: ctx.queueLessColors.danger),
+          ),
+        ),
       ],
     ),
   );

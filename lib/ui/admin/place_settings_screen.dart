@@ -16,10 +16,10 @@ import '../support/report_screen.dart';
 class PlaceSettingsScreen extends StatelessWidget {
   const PlaceSettingsScreen({super.key});
 
-  BoxDecoration get _card => BoxDecoration(
-    color: Colors.white,
+  BoxDecoration _card(BuildContext context) => BoxDecoration(
+    color: context.queueLessColors.surfaceRaised,
     borderRadius: BorderRadius.circular(20),
-    border: Border.all(color: const Color(0xFFE3E7EF)),
+    border: Border.all(color: context.queueLessColors.border),
   );
 
   Future<void> _closeDay(BuildContext context, AdminViewModel vm) async {
@@ -74,13 +74,13 @@ class PlaceSettingsScreen extends StatelessWidget {
                     if (place != null) ...[
                       Container(
                         padding: const EdgeInsets.all(16),
-                        decoration: _card,
+                        decoration: _card(context),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               place.name,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -88,7 +88,9 @@ class PlaceSettingsScreen extends StatelessWidget {
                             const SizedBox(height: 4),
                             Text(
                               '${place.address} - ${place.type}',
-                              style: const TextStyle(color: AppColors.muted),
+                              style: TextStyle(
+                                color: context.queueLessColors.muted,
+                              ),
                             ),
                           ],
                         ),
@@ -140,8 +142,10 @@ class PlaceSettingsScreen extends StatelessWidget {
                         builder: (context, _) => OutlinedButton(
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size.fromHeight(56),
-                            foregroundColor: AppColors.skippedFg,
-                            side: const BorderSide(color: AppColors.skippedFg),
+                            foregroundColor: context.queueLessColors.danger,
+                            side: BorderSide(
+                              color: context.queueLessColors.danger,
+                            ),
                           ),
                           onPressed: (vm.closeDay.running || vm.suspended)
                               ? null
@@ -174,7 +178,7 @@ class PlaceSettingsScreen extends StatelessWidget {
                     .text('Signed in as {email}')
                     .replaceAll('{email}', auth.user?.email ?? ''),
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.muted),
+                style: TextStyle(color: context.queueLessColors.muted),
               ),
               const SizedBox(height: 8),
               OutlinedButton(
@@ -243,9 +247,9 @@ class _SettingsFormState extends State<_SettingsForm> {
       builder: (context, _) => Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.queueLessColors.surfaceRaised,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFE3E7EF)),
+          border: Border.all(color: context.queueLessColors.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -257,7 +261,7 @@ class _SettingsFormState extends State<_SettingsForm> {
             const SizedBox(height: 16),
             Text(
               strings.text('Average service time'),
-              style: TextStyle(color: AppColors.muted),
+              style: TextStyle(color: context.queueLessColors.muted),
             ),
             Row(
               children: [
@@ -266,7 +270,7 @@ class _SettingsFormState extends State<_SettingsForm> {
                   onPressed: (!locked && _minutes > 1)
                       ? () => setState(() => _minutes--)
                       : null,
-                  icon: const Icon(Icons.remove_circle_outline),
+                  icon: Icon(Icons.remove_circle_outline),
                 ),
                 Expanded(
                   child: Text(
@@ -274,10 +278,7 @@ class _SettingsFormState extends State<_SettingsForm> {
                         .text('{minutes} min per person')
                         .replaceAll('{minutes}', '$_minutes'),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                   ),
                 ),
                 IconButton(
@@ -286,7 +287,7 @@ class _SettingsFormState extends State<_SettingsForm> {
                       (!locked && _minutes < QueueRules.maxServiceMinutes)
                       ? () => setState(() => _minutes++)
                       : null,
-                  icon: const Icon(Icons.add_circle_outline),
+                  icon: Icon(Icons.add_circle_outline),
                 ),
               ],
             ),
@@ -297,12 +298,18 @@ class _SettingsFormState extends State<_SettingsForm> {
                       'Real average today: {minutes} min. Used for the wait estimate customers see.',
                     )
                     .replaceAll('{minutes}', '$real'),
-                style: const TextStyle(color: AppColors.muted, fontSize: 13),
+                style: TextStyle(
+                  color: context.queueLessColors.muted,
+                  fontSize: 13,
+                ),
               )
             else
               Text(
                 strings.text('Used for the wait estimate customers see.'),
-                style: TextStyle(color: AppColors.muted, fontSize: 13),
+                style: TextStyle(
+                  color: context.queueLessColors.muted,
+                  fontSize: 13,
+                ),
               ),
             const SizedBox(height: 16),
             AppTextField(

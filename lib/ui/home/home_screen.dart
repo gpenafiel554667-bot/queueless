@@ -53,7 +53,7 @@ class _HomeView extends StatelessWidget {
                   Expanded(
                     child: Text(
                       _greeting(name, strings),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.w700,
                       ),
@@ -62,7 +62,7 @@ class _HomeView extends StatelessWidget {
                   IconButton(
                     tooltip: strings.text('Log out'),
                     onPressed: auth.signOut,
-                    icon: const Icon(Icons.logout),
+                    icon: Icon(Icons.logout),
                   ),
                 ],
               ),
@@ -71,21 +71,21 @@ class _HomeView extends StatelessWidget {
                 onChanged: vm.setQuery,
                 decoration: InputDecoration(
                   hintText: strings.text('Search places'),
-                  prefixIcon: const Icon(Icons.search),
+                  prefixIcon: Icon(Icons.search),
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: context.queueLessColors.surface,
                   contentPadding: const EdgeInsets.symmetric(vertical: 16),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(
-                      color: Color(0xFFD5DBE8),
+                    borderSide: BorderSide(
+                      color: context.queueLessColors.border,
                       width: 1.5,
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(
-                      color: AppColors.blue,
+                    borderSide: BorderSide(
+                      color: context.queueLessColors.primary,
                       width: 2,
                     ),
                   ),
@@ -101,10 +101,12 @@ class _HomeView extends StatelessWidget {
                       label: Text(f == 'All' ? strings.text('All') : f),
                       selected: vm.filter == f,
                       showCheckmark: false,
-                      selectedColor: AppColors.blue,
-                      backgroundColor: const Color(0xFFE8EBF1),
+                      selectedColor: context.queueLessColors.primary,
+                      backgroundColor: context.queueLessColors.doneBackground,
                       labelStyle: TextStyle(
-                        color: vm.filter == f ? Colors.white : AppColors.doneFg,
+                        color: vm.filter == f
+                            ? context.queueLessColors.onPrimary
+                            : context.queueLessColors.doneForeground,
                         fontWeight: FontWeight.w700,
                       ),
                       side: BorderSide.none,

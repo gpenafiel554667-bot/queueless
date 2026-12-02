@@ -15,7 +15,7 @@ class TermsScreen extends StatelessWidget {
     return Scaffold(
       appBar: showBack
           ? AppBar(
-              backgroundColor: AppColors.bg,
+              backgroundColor: context.queueLessColors.background,
               surfaceTintColor: Colors.transparent,
             )
           : null,
@@ -32,33 +32,30 @@ class TermsScreen extends StatelessWidget {
               strings
                   .text('Version {version} - for business partners')
                   .replaceAll('{version}', AppInfo.termsVersion),
-              style: const TextStyle(color: AppColors.muted),
+              style: TextStyle(color: context.queueLessColors.muted),
             ),
             if (strings.language != AppLanguage.english) ...[
               const SizedBox(height: 8),
               Text(
                 strings.text('The official Terms text is shown in English.'),
-                style: const TextStyle(color: AppColors.muted),
+                style: TextStyle(color: context.queueLessColors.muted),
               ),
             ],
             const SizedBox(height: 16),
             for (final s in termsSections) ...[
               Text(
                 s.title,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 4),
-              Text(s.body, style: const TextStyle(height: 1.4)),
+              Text(s.body, style: TextStyle(height: 1.4)),
               const SizedBox(height: 16),
             ],
             Text(
               strings
                   .text('Questions? Contact the developer: {contact}')
                   .replaceAll('{contact}', AppInfo.developerContact),
-              style: const TextStyle(color: AppColors.muted),
+              style: TextStyle(color: context.queueLessColors.muted),
             ),
           ],
         ),

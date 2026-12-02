@@ -58,7 +58,7 @@ class AdminDashboardScreen extends StatelessWidget {
                     children: [
                       Text(
                         strings.text('Now serving'),
-                        style: TextStyle(color: AppColors.muted),
+                        style: TextStyle(color: context.queueLessColors.muted),
                       ),
                       const SizedBox(height: 8),
                       QueueNumber(vm.current?.ticketNo ?? '-'),
@@ -143,7 +143,7 @@ class AdminDashboardScreen extends StatelessWidget {
                   Expanded(
                     child: Text(
                       place?.name ?? strings.text('Admin dashboard'),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 24,
                         fontWeight: FontWeight.w700,
                       ),
@@ -153,17 +153,17 @@ class AdminDashboardScreen extends StatelessWidget {
                     vm.suspended
                         ? StatusTag(
                             strings.text('Suspended'),
-                            AppColors.skippedBg,
-                            AppColors.skippedFg,
+                            context.queueLessColors.dangerSoft,
+                            context.queueLessColors.danger,
                           )
                         : StatusTag(
                             strings.text(place.isOpen ? 'Open' : 'Closed'),
                             place.isOpen
-                                ? const Color(0xFFE0E8FF)
-                                : AppColors.doneBg,
+                                ? context.queueLessColors.primarySoft
+                                : context.queueLessColors.doneBackground,
                             place.isOpen
-                                ? const Color(0xFF1B3FCC)
-                                : AppColors.doneFg,
+                                ? context.queueLessColors.primaryDark
+                                : context.queueLessColors.doneForeground,
                           ),
                 ],
               ),

@@ -32,6 +32,7 @@ import 'data/services/report_service.dart';
 import 'data/services/settings_service.dart';
 import 'ui/onboarding/onboarding_view_model.dart';
 import 'ui/shared/language_view_model.dart';
+import 'ui/shared/appearance_view_model.dart';
 
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
@@ -81,6 +82,9 @@ Future<void> main() async {
           create: (_) => OnboardingViewModel(settingsRepo),
         ),
         ChangeNotifierProvider(create: (_) => LanguageViewModel(settingsRepo)),
+        ChangeNotifierProvider(
+          create: (_) => AppearanceViewModel(settingsRepo),
+        ),
         Provider<PhotoRepository>.value(value: photoRepo),
       ],
       child: const QueueLessApp(),
@@ -94,10 +98,13 @@ class QueueLessApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.watch<LanguageViewModel>().strings;
+    final appearance = context.watch<AppearanceViewModel>();
     return MaterialApp(
       title: 'QueueLess',
       debugShowCheckedModeBanner: false,
       theme: buildTheme(),
+      darkTheme: buildTheme(brightness: Brightness.dark),
+      themeMode: appearance.darkMode ? ThemeMode.dark : ThemeMode.light,
       home: const AuthGate(),
       builder: (context, child) => AppStringsScope(
         strings: strings,

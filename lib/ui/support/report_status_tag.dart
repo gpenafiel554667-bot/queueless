@@ -5,20 +5,24 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/ticket_card.dart';
 import '../../data/models/report.dart';
 
-StatusTag reportStatusTag(ReportStatus s, {AppStrings? strings}) => switch (s) {
+StatusTag reportStatusTag(
+  BuildContext context,
+  ReportStatus s, {
+  AppStrings? strings,
+}) => switch (s) {
   ReportStatus.sent => StatusTag(
     strings?.text(s.label) ?? s.label,
-    const Color(0xFFE0E8FF),
-    const Color(0xFF1B3FCC),
+    context.queueLessColors.primarySoft,
+    context.queueLessColors.primaryDark,
   ),
   ReportStatus.inReview => StatusTag(
     strings?.text(s.label) ?? s.label,
-    AppColors.waitingBg,
-    AppColors.waitingFg,
+    context.queueLessColors.waitingBackground,
+    context.queueLessColors.waitingForeground,
   ),
   ReportStatus.fixed => StatusTag(
     strings?.text(s.label) ?? s.label,
-    AppColors.calledBg,
-    AppColors.calledFg,
+    context.queueLessColors.calledBackground,
+    context.queueLessColors.calledForeground,
   ),
 };

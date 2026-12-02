@@ -63,11 +63,12 @@ class _ViewState extends State<_View> {
                           children: [
                             CircleAvatar(
                               radius: 36,
-                              backgroundColor: AppColors.blueSoft,
+                              backgroundColor:
+                                  context.queueLessColors.primarySoft,
                               child: Icon(
                                 Icons.lock_reset,
                                 size: 36,
-                                color: AppColors.blue,
+                                color: context.queueLessColors.primary,
                               ),
                             ),
                             SizedBox(height: 20),

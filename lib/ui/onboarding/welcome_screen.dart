@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_buttons.dart';
@@ -24,56 +25,81 @@ class WelcomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: ListView(children: [
-                  SizedBox(height: 16),
-                  FadeSlideIn(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: AppLogo(size: 72),
+                child: ListView(
+                  children: [
+                    SizedBox(height: 16),
+                    FadeSlideIn(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: AppLogo(size: 72),
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 24),
-                  FadeSlideIn(
-                    delay: Duration(milliseconds: 80),
-                    child: Text(AppStrings.of(context).text('Skip the line, not the service.'),
-                        style: AppText.title),
-                  ),
-                  SizedBox(height: 8),
-                  FadeSlideIn(
-                    delay: Duration(milliseconds: 140),
-                    child: Text(
-                        AppStrings.of(context).text('Join queues from your phone and come back when it is almost your turn.'),
-                        style: AppText.subtitle),
-                  ),
-                  SizedBox(height: 24),
-                  FadeSlideIn(
-                    delay: Duration(milliseconds: 220),
-                    child: _Step('1', AppStrings.of(context).text('Pick a place'),
-                        AppStrings.of(context).text('Clinics, barbershops, and offices near you.')),
-                  ),
-                  FadeSlideIn(
-                    delay: Duration(milliseconds: 300),
-                    child: _Step('2', AppStrings.of(context).text('Get your number'),
-                        AppStrings.of(context).text('Join the line from your phone.')),
-                  ),
-                  FadeSlideIn(
-                    delay: Duration(milliseconds: 380),
-                    child: _Step('3', AppStrings.of(context).text('Come when called'),
-                        AppStrings.of(context).text('We alert you when your turn is near.')),
-                  ),
-                ]),
+                    SizedBox(height: 24),
+                    FadeSlideIn(
+                      delay: Duration(milliseconds: 80),
+                      child: Text(
+                        AppStrings.of(context)
+                            .text('Skip the line, not the service.'),
+                        style: AppText.title,
+                      ),
+                    ),
+                    SizedBox(height: 8),
+                    FadeSlideIn(
+                      delay: Duration(milliseconds: 140),
+                      child: Text(
+                        AppStrings.of(context).text(
+                          'Join queues from your phone and come back when it is almost your turn.',
+                        ),
+                        style: AppText.subtitle,
+                      ),
+                    ),
+                    SizedBox(height: 24),
+                    FadeSlideIn(
+                      delay: Duration(milliseconds: 220),
+                      child: _Step(
+                        '1',
+                        AppStrings.of(context).text('Pick a place'),
+                        AppStrings.of(
+                          context,
+                        ).text('Clinics, barbershops, and offices near you.'),
+                      ),
+                    ),
+                    FadeSlideIn(
+                      delay: Duration(milliseconds: 300),
+                      child: _Step(
+                        '2',
+                        AppStrings.of(context).text('Get your number'),
+                        AppStrings.of(context)
+                            .text('Join the line from your phone.'),
+                      ),
+                    ),
+                    FadeSlideIn(
+                      delay: Duration(milliseconds: 380),
+                      child: _Step(
+                        '3',
+                        AppStrings.of(context).text('Come when called'),
+                        AppStrings.of(context)
+                            .text('We alert you when your turn is near.'),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               PrimaryButton(
                 label: AppStrings.of(context).text('Create account'),
                 onPressed: () async {
                   final nav = Navigator.of(context);
                   await vm.finish();
-                  nav.push(MaterialPageRoute(
-                      builder: (_) => const SignUpScreen()));
+                  nav.push(
+                    MaterialPageRoute(builder: (_) => const SignUpScreen()),
+                  );
                 },
               ),
               const SizedBox(height: 4),
-              AppLink(AppStrings.of(context).text('I already have an account'), onPressed: vm.finish),
+              AppLink(
+                AppStrings.of(context).text('I already have an account'),
+                onPressed: vm.finish,
+              ),
             ],
           ),
         ),
@@ -88,33 +114,40 @@ class _Step extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.line),
-        ),
-        child: Row(children: [
-          SizedBox(
-            width: 32,
-            child: Text(number,
-                style: const TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.blue)),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title,
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
-                Text(subtitle, style: const TextStyle(color: AppColors.muted)),
-              ],
+    margin: const EdgeInsets.only(bottom: 12),
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: context.queueLessColors.surfaceRaised,
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: context.queueLessColors.border),
+    ),
+    child: Row(
+      children: [
+        SizedBox(
+          width: 32,
+          child: Text(
+            number,
+            style: TextStyle(
+              fontSize: 30,
+              fontWeight: FontWeight.w700,
+              color: context.queueLessColors.primary,
             ),
           ),
-        ]),
-      );
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: TextStyle(fontWeight: FontWeight.w700)),
+              Text(
+                subtitle,
+                style: TextStyle(color: context.queueLessColors.muted),
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }

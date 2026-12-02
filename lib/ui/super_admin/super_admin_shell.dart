@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_strings.dart';
+import '../../core/theme/app_theme.dart';
 import '../../data/repositories/place_repository.dart';
 import '../../data/repositories/report_repository.dart';
 import '../../data/repositories/super_admin_repository.dart';
@@ -18,20 +20,20 @@ class SuperAdminShell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MultiProvider(
-        providers: [
-          ChangeNotifierProvider(
-            create: (c) => SuperAdminViewModel(
-              repo: c.read<SuperAdminRepository>(),
-              places: c.read<PlaceRepository>(),
-            ),
-          ),
-          ChangeNotifierProvider(
-            create: (c) => ReportsAdminViewModel(c.read<ReportRepository>()),
-          ),
-          ChangeNotifierProvider(create: (_) => AdminTabState()),
-        ],
-        child: const _Shell(),
-      );
+    providers: [
+      ChangeNotifierProvider(
+        create: (c) => SuperAdminViewModel(
+          repo: c.read<SuperAdminRepository>(),
+          places: c.read<PlaceRepository>(),
+        ),
+      ),
+      ChangeNotifierProvider(
+        create: (c) => ReportsAdminViewModel(c.read<ReportRepository>()),
+      ),
+      ChangeNotifierProvider(create: (_) => AdminTabState()),
+    ],
+    child: const _Shell(),
+  );
 }
 
 class _Shell extends StatelessWidget {
@@ -55,26 +57,30 @@ class _Shell extends StatelessWidget {
         children: [
           Expanded(
             child: NavigationBar(
-              backgroundColor: Colors.white,
+              backgroundColor: context.queueLessColors.surface,
               selectedIndex: tabs.index,
               onDestinationSelected: tabs.go,
               destinations: [
                 NavigationDestination(
-                    icon: Icon(Icons.storefront_outlined),
-                    selectedIcon: Icon(Icons.storefront),
-                    label: strings.text('Businesses')),
+                  icon: Icon(Icons.storefront_outlined),
+                  selectedIcon: Icon(Icons.storefront),
+                  label: strings.text('Businesses'),
+                ),
                 NavigationDestination(
-                    icon: Icon(Icons.add_business_outlined),
-                    selectedIcon: Icon(Icons.add_business),
-                    label: strings.text('Add')),
+                  icon: Icon(Icons.add_business_outlined),
+                  selectedIcon: Icon(Icons.add_business),
+                  label: strings.text('Add'),
+                ),
                 NavigationDestination(
-                    icon: Icon(Icons.report_problem_outlined),
-                    selectedIcon: Icon(Icons.report_problem),
-                    label: strings.text('Reports')),
+                  icon: Icon(Icons.report_problem_outlined),
+                  selectedIcon: Icon(Icons.report_problem),
+                  label: strings.text('Reports'),
+                ),
                 NavigationDestination(
-                    icon: Icon(Icons.description_outlined),
-                    selectedIcon: Icon(Icons.description),
-                    label: strings.text('Terms')),
+                  icon: Icon(Icons.description_outlined),
+                  selectedIcon: Icon(Icons.description),
+                  label: strings.text('Terms'),
+                ),
               ],
             ),
           ),

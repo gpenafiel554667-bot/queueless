@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_strings.dart';
+import '../../core/theme/app_theme.dart';
 import '../../data/models/app_alert.dart';
 import '../../data/repositories/account_repository.dart';
 import '../../data/repositories/place_repository.dart';
@@ -112,7 +113,7 @@ class _ShellState extends State<_Shell> {
         ],
       ),
       bottomNavigationBar: NavigationBar(
-        backgroundColor: Colors.white,
+        backgroundColor: context.queueLessColors.surface,
         selectedIndex: tabs.index,
         onDestinationSelected: tabs.go,
         destinations: [

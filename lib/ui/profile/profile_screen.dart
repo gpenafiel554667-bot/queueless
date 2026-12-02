@@ -12,6 +12,7 @@ import '../support/my_reports_screen.dart';
 import '../support/report_screen.dart';
 import '../shared/language_menu_button.dart';
 import '../shared/language_view_model.dart';
+import '../shared/appearance_view_model.dart';
 import 'delete_account_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -24,6 +25,7 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthViewModel>();
     final language = context.watch<LanguageViewModel>();
+    final appearance = context.watch<AppearanceViewModel>();
     final strings = AppStrings.of(context);
     final user = auth.user;
     final name = (user?.displayName ?? '').trim();
@@ -44,10 +46,7 @@ class ProfileScreen extends StatelessWidget {
             children: [
               Text(
                 strings.text('Profile'),
-                style: const TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 16),
               Expanded(
@@ -56,21 +55,24 @@ class ProfileScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.queueLessColors.surfaceRaised,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: const Color(0xFFE3E7EF)),
+                        border: Border.all(
+                          color: context.queueLessColors.border,
+                        ),
                       ),
                       child: Row(
                         children: [
                           CircleAvatar(
                             radius: 32,
-                            backgroundColor: const Color(0xFFE0E8FF),
+                            backgroundColor:
+                                context.queueLessColors.primarySoft,
                             child: Text(
                               initials,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF1B3FCC),
+                                color: context.queueLessColors.primaryDark,
                               ),
                             ),
                           ),
@@ -83,15 +85,15 @@ class ProfileScreen extends StatelessWidget {
                                   name.isEmpty
                                       ? strings.text('Customer')
                                       : name,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
                                 Text(
                                   user?.email ?? '',
-                                  style: const TextStyle(
-                                    color: AppColors.muted,
+                                  style: TextStyle(
+                                    color: context.queueLessColors.muted,
                                   ),
                                 ),
                               ],
@@ -108,12 +110,23 @@ class ProfileScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     Card(
-                      color: Colors.white,
+                      color: context.queueLessColors.surfaceRaised,
                       child: ListTile(
-                        leading: const Icon(Icons.language),
+                        leading: Icon(Icons.language),
                         title: Text(strings.text('Language')),
                         subtitle: Text(language.language.label),
                         trailing: const LanguageMenuButton(),
+                      ),
+                    ),
+                    Card(
+                      color: context.queueLessColors.surfaceRaised,
+                      child: SwitchListTile(
+                        secondary: Icon(Icons.dark_mode_outlined),
+                        title: Text(strings.text('Dark mode')),
+                        value: appearance.darkMode,
+                        onChanged: appearance.loaded && !appearance.saving
+                            ? appearance.setDarkMode
+                            : null,
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -185,14 +198,16 @@ class _MenuRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = danger ? AppColors.skippedFg : AppColors.ink;
+    final color = danger
+        ? context.queueLessColors.danger
+        : context.queueLessColors.ink;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
-        color: Colors.white,
+        color: context.queueLessColors.surfaceRaised,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: Color(0xFFE3E7EF)),
+          side: BorderSide(color: context.queueLessColors.border),
         ),
         child: ListTile(
           contentPadding: const EdgeInsets.symmetric(
@@ -205,7 +220,7 @@ class _MenuRow extends StatelessWidget {
             style: TextStyle(color: color, fontWeight: FontWeight.w700),
           ),
           subtitle: Text(subtitle),
-          trailing: const Icon(Icons.chevron_right),
+          trailing: Icon(Icons.chevron_right),
           onTap: onTap,
         ),
       ),

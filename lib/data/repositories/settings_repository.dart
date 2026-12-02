@@ -41,4 +41,25 @@ class SettingsRepository {
       );
     }
   }
+
+  Future<Result<bool>> darkModeEnabled() async {
+    try {
+      return Ok<bool>(await _service.darkModeEnabled());
+    } catch (_) {
+      return const Failure<bool>(
+        AppException('Could not load the saved appearance setting.'),
+      );
+    }
+  }
+
+  Future<Result<void>> setDarkModeEnabled(bool enabled) async {
+    try {
+      await _service.setDarkModeEnabled(enabled);
+      return const Ok<void>(null);
+    } catch (_) {
+      return const Failure<void>(
+        AppException('Could not save the appearance setting.'),
+      );
+    }
+  }
 }
