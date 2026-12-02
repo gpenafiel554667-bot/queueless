@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_info.dart';
 import '../../core/result.dart';
 import '../../core/theme/app_theme.dart';
@@ -63,7 +64,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 listenable: vm.signIn,
                 builder: (context, _) {
                   final r = vm.signIn.result;
-                  final error = _localError ??
+                  final error =
+                      _localError ??
                       (r is Failure<void> ? r.error.toString() : null);
                   return AutofillGroup(
                     child: Column(
@@ -71,17 +73,23 @@ class _LoginScreenState extends State<LoginScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const FadeSlideIn(
-                          child: Column(children: [
-                            AppLogo(size: 72),
-                            SizedBox(height: 20),
-                            Text('Welcome back',
+                          child: Column(
+                            children: [
+                              AppLogo(size: 72),
+                              SizedBox(height: 20),
+                              Text(
+                                'Welcome back',
                                 textAlign: TextAlign.center,
-                                style: AppText.title),
-                            SizedBox(height: 8),
-                            Text('Log in to see your queue and your turn.',
+                                style: AppText.title,
+                              ),
+                              SizedBox(height: 8),
+                              Text(
+                                'Log in to see your queue and your turn.',
                                 textAlign: TextAlign.center,
-                                style: AppText.subtitle),
-                          ]),
+                                style: AppText.subtitle,
+                              ),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 32),
                         FadeSlideIn(
@@ -114,12 +122,16 @@ class _LoginScreenState extends State<LoginScreen> {
                           'Forgot password?',
                           alignment: Alignment.centerRight,
                           onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                  builder: (_) =>
-                                      const ForgotPasswordScreen())),
+                            MaterialPageRoute(
+                              builder: (_) => const ForgotPasswordScreen(),
+                            ),
+                          ),
                         ),
                         AnimatedSize(
-                          duration: const Duration(milliseconds: 200),
+                          duration: motionDuration(
+                            context,
+                            const Duration(milliseconds: 200),
+                          ),
                           alignment: Alignment.topCenter,
                           child: error == null
                               ? const SizedBox(width: double.infinity)
@@ -141,12 +153,15 @@ class _LoginScreenState extends State<LoginScreen> {
                         SecondaryButton(
                           label: 'Create an account',
                           onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                  builder: (_) => const SignUpScreen())),
+                            MaterialPageRoute(
+                              builder: (_) => const SignUpScreen(),
+                            ),
+                          ),
                         ),
                         const SizedBox(height: 24),
                         HintLine(
-                            'Business owner? Contact the QueueLess developer (${AppInfo.developerContact}) to get a business account.'),
+                          'Business owner? Contact the QueueLess developer (${AppInfo.developerContact}) to get a business account.',
+                        ),
                       ],
                     ),
                   );

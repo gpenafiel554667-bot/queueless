@@ -1,6 +1,39 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+/// A quiet fade and short horizontal slide for app pages.
+class QueueLessPageTransitionsBuilder extends PageTransitionsBuilder {
+  const QueueLessPageTransitionsBuilder();
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (MediaQuery.of(context).disableAnimations) return child;
+
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0.04, 0),
+          end: Offset.zero,
+        ).animate(curved),
+        child: child,
+      ),
+    );
+  }
+}
+
 class AppColors {
   static const blue = Color(0xFF1F4FFF);
   static const blueDark = Color(0xFF1237B8);
@@ -20,11 +53,21 @@ class AppText {
   const AppText._();
 
   static const title = TextStyle(
-      fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.6, height: 1.15);
+    fontSize: 28,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.6,
+    height: 1.15,
+  );
   static const heading = TextStyle(
-      fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.3);
-  static const subtitle =
-      TextStyle(fontSize: 16, color: AppColors.muted, height: 1.4);
+    fontSize: 22,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.3,
+  );
+  static const subtitle = TextStyle(
+    fontSize: 16,
+    color: AppColors.muted,
+    height: 1.4,
+  );
   static const caption = TextStyle(fontSize: 13, color: AppColors.muted);
 }
 
@@ -39,6 +82,16 @@ ThemeData buildTheme() {
 
   return ThemeData(
     useMaterial3: true,
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: QueueLessPageTransitionsBuilder(),
+        TargetPlatform.iOS: QueueLessPageTransitionsBuilder(),
+        TargetPlatform.linux: QueueLessPageTransitionsBuilder(),
+        TargetPlatform.macOS: QueueLessPageTransitionsBuilder(),
+        TargetPlatform.windows: QueueLessPageTransitionsBuilder(),
+        TargetPlatform.fuchsia: QueueLessPageTransitionsBuilder(),
+      },
+    ),
     fontFamily: GoogleFonts.spaceGrotesk().fontFamily,
     scaffoldBackgroundColor: AppColors.bg,
     colorScheme: scheme,
@@ -98,17 +151,21 @@ ThemeData buildTheme() {
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: AppColors.ink,
-      contentTextStyle:
-          GoogleFonts.spaceGrotesk(color: Colors.white, fontSize: 14),
+      contentTextStyle: GoogleFonts.spaceGrotesk(
+        color: Colors.white,
+        fontSize: 14,
+      ),
       shape: round(14),
     ),
-    progressIndicatorTheme:
-        const ProgressIndicatorThemeData(color: AppColors.blue),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(
+      color: AppColors.blue,
+    ),
     checkboxTheme: CheckboxThemeData(
       shape: round(6),
       side: const BorderSide(color: Color(0xFF94A3B8), width: 1.5),
     ),
-    textSelectionTheme:
-        const TextSelectionThemeData(cursorColor: AppColors.blue),
+    textSelectionTheme: const TextSelectionThemeData(
+      cursorColor: AppColors.blue,
+    ),
   );
 }

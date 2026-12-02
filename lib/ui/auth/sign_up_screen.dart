@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/app_info.dart';
 import '../../core/result.dart';
 import '../../core/theme/app_theme.dart';
@@ -76,7 +77,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 listenable: vm.signUp,
                 builder: (context, _) {
                   final r = vm.signUp.result;
-                  final error = _localError ??
+                  final error =
+                      _localError ??
                       (r is Failure<void> ? r.error.toString() : null);
                   return AutofillGroup(
                     child: Column(
@@ -84,15 +86,21 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const FadeSlideIn(
-                          child: Column(children: [
-                            Text('Create your account',
+                          child: Column(
+                            children: [
+                              Text(
+                                'Create your account',
                                 textAlign: TextAlign.center,
-                                style: AppText.title),
-                            SizedBox(height: 8),
-                            Text('It takes less than a minute.',
+                                style: AppText.title,
+                              ),
+                              SizedBox(height: 8),
+                              Text(
+                                'It takes less than a minute.',
                                 textAlign: TextAlign.center,
-                                style: AppText.subtitle),
-                          ]),
+                                style: AppText.subtitle,
+                              ),
+                            ],
+                          ),
                         ),
                         const SizedBox(height: 28),
                         FadeSlideIn(
@@ -127,7 +135,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                 helper: 'At least 6 characters',
                                 textInputAction: TextInputAction.done,
                                 autofillHints: const [
-                                  AutofillHints.newPassword
+                                  AutofillHints.newPassword,
                                 ],
                                 onSubmitted: (_) => _submit(),
                               ),
@@ -149,12 +157,16 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           'Read the privacy notice',
                           alignment: Alignment.centerLeft,
                           onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute(
-                                  builder: (_) =>
-                                      const PrivacyNoticeScreen())),
+                            MaterialPageRoute(
+                              builder: (_) => const PrivacyNoticeScreen(),
+                            ),
+                          ),
                         ),
                         AnimatedSize(
-                          duration: const Duration(milliseconds: 200),
+                          duration: motionDuration(
+                            context,
+                            const Duration(milliseconds: 200),
+                          ),
                           alignment: Alignment.topCenter,
                           child: error == null
                               ? const SizedBox(width: double.infinity)
@@ -174,15 +186,20 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           alignment: WrapAlignment.center,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            const Text('Already have an account?',
-                                style: AppText.caption),
-                            AppLink('Log in',
-                                onPressed: () => Navigator.of(context).pop()),
+                            const Text(
+                              'Already have an account?',
+                              style: AppText.caption,
+                            ),
+                            AppLink(
+                              'Log in',
+                              onPressed: () => Navigator.of(context).pop(),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 8),
                         HintLine(
-                            'This is for customers. Business owners: contact the developer (${AppInfo.developerContact}).'),
+                          'This is for customers. Business owners: contact the developer (${AppInfo.developerContact}).',
+                        ),
                       ],
                     ),
                   );

@@ -1,6 +1,11 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import 'ticket_card.dart';
+
+Duration motionDuration(BuildContext context, Duration duration) =>
+    MediaQuery.of(context).disableAnimations ? Duration.zero : duration;
 
 /// Fades a widget in and slides it up a little, once.
 class FadeSlideIn extends StatefulWidget {
@@ -23,16 +28,28 @@ class FadeSlideIn extends StatefulWidget {
 
 class _FadeSlideInState extends State<FadeSlideIn>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: widget.duration);
-  late final Animation<double> _a =
-      CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: widget.duration,
+  );
+  late final Animation<double> _a = CurvedAnimation(
+    parent: _c,
+    curve: Curves.easeOutCubic,
+  );
   Timer? _timer;
 
   @override
   void initState() {
     super.initState();
-    if (widget.delay == Duration.zero) {
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _timer?.cancel();
+    if (MediaQuery.of(context).disableAnimations) {
+      _c.value = 1;
+    } else if (widget.delay == Duration.zero) {
       _c.forward();
     } else {
       _timer = Timer(widget.delay, () {
@@ -87,22 +104,29 @@ class PulseGlow extends StatefulWidget {
 class _PulseGlowState extends State<PulseGlow>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 1500));
+    vsync: this,
+    duration: const Duration(milliseconds: 1500),
+  );
 
   @override
   void initState() {
     super.initState();
-    _sync();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync(MediaQuery.of(context).disableAnimations);
   }
 
   @override
   void didUpdateWidget(covariant PulseGlow oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _sync();
+    _sync(MediaQuery.of(context).disableAnimations);
   }
 
-  void _sync() {
-    if (widget.active) {
+  void _sync(bool disableAnimations) {
+    if (widget.active && !disableAnimations) {
       if (!_c.isAnimating) _c.repeat(reverse: true);
     } else {
       _c.stop();
@@ -155,8 +179,19 @@ class SkeletonBox extends StatefulWidget {
 class _SkeletonBoxState extends State<SkeletonBox>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 1300))
-    ..repeat();
+    vsync: this,
+    duration: const Duration(milliseconds: 1300),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.of(context).disableAnimations) {
+      _c.stop();
+    } else if (!_c.isAnimating) {
+      _c.repeat();
+    }
+  }
 
   @override
   void dispose() {
@@ -166,27 +201,29 @@ class _SkeletonBoxState extends State<SkeletonBox>
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: _c,
-        builder: (context, _) {
-          final x = -1.5 + 3 * _c.value;
-          return Container(
-            height: widget.height,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(widget.radius),
-              gradient: LinearGradient(
-                begin: Alignment(x - 1, 0),
-                end: Alignment(x + 1, 0),
-                colors: const [
-                  Color(0xFFE8EBF1),
-                  Color(0xFFF6F8FB),
-                  Color(0xFFE8EBF1),
-                ],
-                stops: const [0.2, 0.5, 0.8],
-              ),
-            ),
-          );
-        },
+    animation: _c,
+    builder: (context, _) {
+      final x = MediaQuery.of(context).disableAnimations
+          ? 0.0
+          : -1.5 + 3 * _c.value;
+      return Container(
+        height: widget.height,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(widget.radius),
+          gradient: LinearGradient(
+            begin: Alignment(x - 1, 0),
+            end: Alignment(x + 1, 0),
+            colors: const [
+              Color(0xFFE8EBF1),
+              Color(0xFFF6F8FB),
+              Color(0xFFE8EBF1),
+            ],
+            stops: const [0.2, 0.5, 0.8],
+          ),
+        ),
       );
+    },
+  );
 }
 
 /// The big queue number. When it changes, the new one slides in.
@@ -196,20 +233,17 @@ class AnimatedQueueNumber extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnimatedSwitcher(
-        duration: const Duration(milliseconds: 350),
-        transitionBuilder: (child, anim) => FadeTransition(
-          opacity: anim,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 0.25),
-              end: Offset.zero,
-            ).animate(anim),
-            child: child,
-          ),
-        ),
-        child: KeyedSubtree(
-          key: ValueKey(number),
-          child: QueueNumber(number),
-        ),
-      );
+    duration: motionDuration(context, const Duration(milliseconds: 350)),
+    transitionBuilder: (child, anim) => FadeTransition(
+      opacity: anim,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.25),
+          end: Offset.zero,
+        ).animate(anim),
+        child: child,
+      ),
+    ),
+    child: KeyedSubtree(key: ValueKey(number), child: QueueNumber(number)),
+  );
 }

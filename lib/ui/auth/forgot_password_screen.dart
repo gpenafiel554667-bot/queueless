@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/result.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_buttons.dart';
@@ -13,9 +14,9 @@ class ForgotPasswordScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
-        create: (c) => ForgotPasswordViewModel(c.read<AccountRepository>()),
-        child: const _View(),
-      );
+    create: (c) => ForgotPasswordViewModel(c.read<AccountRepository>()),
+    child: const _View(),
+  );
 }
 
 class _View extends StatefulWidget {
@@ -55,22 +56,31 @@ class _ViewState extends State<_View> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const FadeSlideIn(
-                        child: Column(children: [
-                          CircleAvatar(
-                            radius: 36,
-                            backgroundColor: AppColors.blueSoft,
-                            child: Icon(Icons.lock_reset,
-                                size: 36, color: AppColors.blue),
-                          ),
-                          SizedBox(height: 20),
-                          Text('Reset your password',
+                        child: Column(
+                          children: [
+                            CircleAvatar(
+                              radius: 36,
+                              backgroundColor: AppColors.blueSoft,
+                              child: Icon(
+                                Icons.lock_reset,
+                                size: 36,
+                                color: AppColors.blue,
+                              ),
+                            ),
+                            SizedBox(height: 20),
+                            Text(
+                              'Reset your password',
                               textAlign: TextAlign.center,
-                              style: AppText.title),
-                          SizedBox(height: 8),
-                          Text('Enter your email and we will send you a reset link.',
+                              style: AppText.title,
+                            ),
+                            SizedBox(height: 8),
+                            Text(
+                              'Enter your email and we will send you a reset link.',
                               textAlign: TextAlign.center,
-                              style: AppText.subtitle),
-                        ]),
+                              style: AppText.subtitle,
+                            ),
+                          ],
+                        ),
                       ),
                       const SizedBox(height: 28),
                       AppTextField(
@@ -82,7 +92,10 @@ class _ViewState extends State<_View> {
                         onSubmitted: (_) => vm.send.execute(_email.text),
                       ),
                       AnimatedSize(
-                        duration: const Duration(milliseconds: 200),
+                        duration: motionDuration(
+                          context,
+                          const Duration(milliseconds: 200),
+                        ),
                         alignment: Alignment.topCenter,
                         child: r is Failure<void>
                             ? Padding(
@@ -90,12 +103,13 @@ class _ViewState extends State<_View> {
                                 child: ErrorBanner(r.error.toString()),
                               )
                             : vm.send.completed
-                                ? const Padding(
-                                    padding: EdgeInsets.only(top: 16),
-                                    child: SuccessBanner(
-                                        'If an account exists for that email, a reset link was sent. Check your spam folder too.'),
-                                  )
-                                : const SizedBox(width: double.infinity),
+                            ? const Padding(
+                                padding: EdgeInsets.only(top: 16),
+                                child: SuccessBanner(
+                                  'If an account exists for that email, a reset link was sent. Check your spam folder too.',
+                                ),
+                              )
+                            : const SizedBox(width: double.infinity),
                       ),
                       const SizedBox(height: 24),
                       PrimaryButton(
@@ -105,8 +119,10 @@ class _ViewState extends State<_View> {
                         onPressed: () => vm.send.execute(_email.text),
                       ),
                       const SizedBox(height: 8),
-                      AppLink('Back to log in',
-                          onPressed: () => Navigator.of(context).pop()),
+                      AppLink(
+                        'Back to log in',
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
                     ],
                   );
                 },

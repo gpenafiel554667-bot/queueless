@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+
 import '../../core/result.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
@@ -90,15 +91,20 @@ class _TicketView extends StatelessWidget {
       builder: (ctx) => AlertDialog(
         title: const Text('Leave the queue?'),
         content: Text(
-            'You will lose your number ${ticket.ticketNo}. You can join again later, but at the end of the line.'),
+          'You will lose your number ${ticket.ticketNo}. You can join again later, but at the end of the line.',
+        ),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Stay')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Stay'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Leave',
-                  style: TextStyle(color: AppColors.skippedFg))),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text(
+              'Leave',
+              style: TextStyle(color: AppColors.skippedFg),
+            ),
+          ),
         ],
       ),
     );
@@ -119,101 +125,129 @@ class _TicketView extends StatelessWidget {
     final filled = (5 - vm.peopleAhead).clamp(1, 5);
     final hint = _hint();
 
-    return Column(children: [
-      Expanded(
-        child: ListView(children: [
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
-            child: KeyedSubtree(key: ValueKey(hint), child: HintLine(hint)),
-          ),
-          const SizedBox(height: 16),
-          PulseGlow(
-            active: called,
-            color: AppColors.calledFg,
-            child: TicketCard(
-              child: Column(children: [
-                const Text('Your number',
-                    style: TextStyle(color: AppColors.muted)),
-                const SizedBox(height: 8),
-                AnimatedQueueNumber(ticket.ticketNo),
-                const SizedBox(height: 12),
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 250),
-                  transitionBuilder: (child, anim) => ScaleTransition(
-                    scale: anim,
-                    child: FadeTransition(opacity: anim, child: child),
-                  ),
-                  child: KeyedSubtree(
-                    key: ValueKey(ticket.status),
-                    child: ticketStatusTag(ticket.status),
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            children: [
+              AnimatedSwitcher(
+                duration: motionDuration(
+                  context,
+                  const Duration(milliseconds: 250),
+                ),
+                child: KeyedSubtree(key: ValueKey(hint), child: HintLine(hint)),
+              ),
+              const SizedBox(height: 16),
+              PulseGlow(
+                active: called,
+                color: AppColors.calledFg,
+                child: TicketCard(
+                  child: Column(
+                    children: [
+                      const Text(
+                        'Your number',
+                        style: TextStyle(color: AppColors.muted),
+                      ),
+                      const SizedBox(height: 8),
+                      AnimatedQueueNumber(ticket.ticketNo),
+                      const SizedBox(height: 12),
+                      AnimatedSwitcher(
+                        duration: motionDuration(
+                          context,
+                          const Duration(milliseconds: 250),
+                        ),
+                        transitionBuilder: (child, anim) => ScaleTransition(
+                          scale: anim,
+                          child: FadeTransition(opacity: anim, child: child),
+                        ),
+                        child: KeyedSubtree(
+                          key: ValueKey(ticket.status),
+                          child: ticketStatusTag(ticket.status),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        ticket.placeName,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 12),
-                Text(ticket.placeName,
-                    style: const TextStyle(fontWeight: FontWeight.w700)),
-              ]),
-            ),
-          ),
-          if (waiting) ...[
-            const SizedBox(height: 16),
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              for (var i = 0; i < 5; i++)
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeOut,
-                  width: i < filled ? 16 : 14,
-                  height: i < filled ? 16 : 14,
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color:
-                        i < filled ? AppColors.blue : const Color(0xFFCBD5E1),
-                  ),
+              ),
+              if (waiting) ...[
+                const SizedBox(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < 5; i++)
+                      AnimatedContainer(
+                        duration: motionDuration(
+                          context,
+                          const Duration(milliseconds: 300),
+                        ),
+                        curve: Curves.easeOut,
+                        width: i < filled ? 16 : 14,
+                        height: i < filled ? 16 : 14,
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: i < filled
+                              ? AppColors.blue
+                              : const Color(0xFFCBD5E1),
+                        ),
+                      ),
+                  ],
                 ),
-            ]),
-          ],
-          const SizedBox(height: 16),
-          Row(children: [
-            Expanded(
-                child: _Stat(
-                    'People ahead', waiting ? '${vm.peopleAhead}' : '-')),
-            const SizedBox(width: 12),
-            Expanded(child: _Stat('Now serving', vm.nowServing)),
-          ]),
-          if (waiting) ...[
-            const SizedBox(height: 12),
-            Text(
-              vm.peopleAhead == 0
-                  ? 'You are next.'
-                  : 'Estimated wait: about ${vm.estimatedMinutes} min',
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.muted),
-            ),
-          ],
-        ]),
-      ),
-      const SizedBox(height: 8),
-      if (vm.canLeave)
-        ListenableBuilder(
-          listenable: vm.leave,
-          builder: (context, _) => OutlinedButton(
-            onPressed: vm.leave.running ? null : () => _confirmLeave(context),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.skippedFg,
-              side: const BorderSide(color: AppColors.skippedFg, width: 2),
-            ),
-            child: Text(vm.leave.running ? 'Leaving…' : 'Leave Queue'),
+              ],
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: _Stat(
+                      'People ahead',
+                      waiting ? '${vm.peopleAhead}' : '-',
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: _Stat('Now serving', vm.nowServing)),
+                ],
+              ),
+              if (waiting) ...[
+                const SizedBox(height: 12),
+                Text(
+                  vm.peopleAhead == 0
+                      ? 'You are next.'
+                      : 'Estimated wait: about ${vm.estimatedMinutes} min',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.muted),
+                ),
+              ],
+            ],
           ),
-        )
-      else
-        FilledButton(
-          onPressed: () async {
-            await vm.dismissFinished();
-            if (context.mounted) context.read<UserTabState>().go(0);
-          },
-          child: const Text('Back to places'),
         ),
-    ]);
+        const SizedBox(height: 8),
+        if (vm.canLeave)
+          ListenableBuilder(
+            listenable: vm.leave,
+            builder: (context, _) => OutlinedButton(
+              onPressed: vm.leave.running ? null : () => _confirmLeave(context),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.skippedFg,
+                side: const BorderSide(color: AppColors.skippedFg, width: 2),
+              ),
+              child: Text(vm.leave.running ? 'Leaving…' : 'Leave Queue'),
+            ),
+          )
+        else
+          FilledButton(
+            onPressed: () async {
+              await vm.dismissFinished();
+              if (context.mounted) context.read<UserTabState>().go(0);
+            },
+            child: const Text('Back to places'),
+          ),
+      ],
+    );
   }
 }
 
@@ -223,18 +257,22 @@ class _Stat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.line),
+    padding: const EdgeInsets.all(16),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: AppColors.line),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: const TextStyle(color: AppColors.muted)),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(label, style: const TextStyle(color: AppColors.muted)),
-          const SizedBox(height: 4),
-          Text(value,
-              style:
-                  const TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
-        ]),
-      );
+      ],
+    ),
+  );
 }
