@@ -34,10 +34,11 @@ class EmptyState extends StatelessWidget {
               curve: Curves.easeOutBack,
               builder: (context, v, child) =>
                   Transform.scale(scale: v, child: child),
-              child: const Icon(
-                Icons.confirmation_number_outlined,
-                size: 64,
-                color: AppColors.blue,
+              child: const ExcludeSemantics(
+                child: CustomPaint(
+                  size: Size(168, 128),
+                  painter: _QueueEmptyPainter(),
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -56,4 +57,64 @@ class EmptyState extends StatelessWidget {
       ),
     ),
   );
+}
+
+class _QueueEmptyPainter extends CustomPainter {
+  const _QueueEmptyPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2 - 4);
+    canvas.drawCircle(center, 54, Paint()..color = AppColors.blueSoft);
+
+    final ticketRect = Rect.fromCenter(center: center, width: 112, height: 62);
+    final ticket = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(ticketRect, const Radius.circular(14)),
+      );
+    final notches = Path()
+      ..addOval(
+        Rect.fromCircle(center: Offset(ticketRect.left, center.dy), radius: 7),
+      )
+      ..addOval(
+        Rect.fromCircle(center: Offset(ticketRect.right, center.dy), radius: 7),
+      );
+    final ticketWithNotches = Path.combine(
+      PathOperation.difference,
+      ticket,
+      notches,
+    );
+
+    canvas.drawShadow(
+      ticketWithNotches,
+      AppColors.ink.withValues(alpha: 0.18),
+      5,
+      true,
+    );
+    canvas.drawPath(ticketWithNotches, Paint()..color = AppColors.blue);
+
+    final detailPaint = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(
+      Offset(center.dx - 24, center.dy - 10),
+      Offset(center.dx + 24, center.dy - 10),
+      detailPaint,
+    );
+    canvas.drawLine(
+      Offset(center.dx - 24, center.dy + 5),
+      Offset(center.dx + 12, center.dy + 5),
+      detailPaint..color = Colors.white70,
+    );
+
+    final queuePaint = Paint()..color = AppColors.blueDark;
+    for (var i = 0; i < 3; i++) {
+      final x = center.dx - 24 + i * 24;
+      canvas.drawCircle(Offset(x, size.height - 10), 5, queuePaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _QueueEmptyPainter oldDelegate) => false;
 }

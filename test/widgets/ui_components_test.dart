@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:queueless/core/theme/app_theme.dart';
 import 'package:queueless/core/widgets/app_buttons.dart';
 import 'package:queueless/core/widgets/app_widgets.dart';
+import 'package:queueless/core/widgets/empty_state.dart';
 import 'package:queueless/core/widgets/motion.dart';
 
 Widget host(Widget child) => MaterialApp(
@@ -206,6 +207,29 @@ void main() {
       expect(find.text('Wrong email or password.'), findsOneWidget);
       expect(find.text('Reset link sent.'), findsOneWidget);
     });
+  });
+
+  testWidgets('EmptyState uses a painted queue ticket illustration', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        const EmptyState(
+          title: 'No places found',
+          message: 'Try changing your search.',
+        ),
+      ),
+    );
+
+    expect(find.text('No places found'), findsOneWidget);
+    expect(find.text('Try changing your search.'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is CustomPaint && widget.size == const Size(168, 128),
+      ),
+      findsOneWidget,
+    );
   });
 
   group('FadeSlideIn', () {
