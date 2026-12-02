@@ -55,37 +55,37 @@ class _Shell extends StatelessWidget {
         ],
       ),
       bottomNavigationBar: NavigationBar(
-              backgroundColor: context.queueLessColors.surface,
-              selectedIndex: tabs.index,
-              onDestinationSelected: tabs.go,
-              destinations: [
-                NavigationDestination(
-                  icon: Icon(Icons.storefront_outlined),
-                  selectedIcon: Icon(Icons.storefront),
-                  label: strings.text('Businesses'),
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.add_business_outlined),
-                  selectedIcon: Icon(Icons.add_business),
-                  label: strings.text('Add'),
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.report_problem_outlined),
-                  selectedIcon: Icon(Icons.report_problem),
-                  label: strings.text('Reports'),
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.description_outlined),
-                  selectedIcon: Icon(Icons.description),
-                  label: strings.text('Terms'),
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.settings_outlined),
-                  selectedIcon: Icon(Icons.settings),
-                  label: strings.text('Settings'),
-                ),
-              ],
-            ),
+        backgroundColor: context.queueLessColors.surface,
+        selectedIndex: tabs.index,
+        onDestinationSelected: tabs.go,
+        destinations: [
+          NavigationDestination(
+            icon: Icon(Icons.storefront_outlined),
+            selectedIcon: Icon(Icons.storefront),
+            label: strings.text('Businesses'),
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.add_business_outlined),
+            selectedIcon: Icon(Icons.add_business),
+            label: strings.text('Add'),
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.report_problem_outlined),
+            selectedIcon: Icon(Icons.report_problem),
+            label: strings.text('Reports'),
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.description_outlined),
+            selectedIcon: Icon(Icons.description),
+            label: strings.text('Terms'),
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.settings_outlined),
+            selectedIcon: Icon(Icons.settings),
+            label: strings.text('Settings'),
+          ),
+        ],
+      ),
     );
   }
 }

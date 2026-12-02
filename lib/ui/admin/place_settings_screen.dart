@@ -7,11 +7,9 @@ import '../../core/widgets/app_widgets.dart';
 import '../../data/models/place.dart';
 import '../../data/models/place_settings.dart';
 import '../../domain/queue_rules.dart';
-import '../auth/auth_view_model.dart';
 import 'admin_helpers.dart';
 import 'admin_view_model.dart';
 import 'place_selector.dart';
-import '../support/report_screen.dart';
 
 class PlaceSettingsScreen extends StatelessWidget {
   const PlaceSettingsScreen({super.key});
@@ -50,7 +48,6 @@ class PlaceSettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<AdminViewModel>();
-    final auth = context.watch<AuthViewModel>();
     final strings = AppStrings.of(context);
     final place = vm.place;
 
@@ -166,27 +163,6 @@ class PlaceSettingsScreen extends StatelessWidget {
                     ],
                   ],
                 ),
-              ),
-              TextButton(
-                onPressed: () => Navigator.of(
-                  context,
-                ).push(MaterialPageRoute(builder: (_) => const ReportScreen())),
-                child: Text(strings.text('Report a problem')),
-              ),
-              Text(
-                strings
-                    .text('Signed in as {email}')
-                    .replaceAll('{email}', auth.user?.email ?? ''),
-                textAlign: TextAlign.center,
-                style: TextStyle(color: context.queueLessColors.muted),
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
-                ),
-                onPressed: auth.signOut,
-                child: Text(strings.text('Log out')),
               ),
             ],
           ),
