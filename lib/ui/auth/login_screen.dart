@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_info.dart';
+import '../../core/app_strings.dart';
 import '../../core/result.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/motion.dart';
+import '../shared/language_menu_button.dart';
 import 'auth_view_model.dart';
 import 'forgot_password_screen.dart';
 import 'sign_up_screen.dart';
@@ -35,13 +37,14 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _submit() {
     final vm = context.read<AuthViewModel>();
+    final strings = AppStrings.of(context);
     if (vm.signIn.running) return;
     final email = _email.text.trim();
     String? problem;
     if (email.isEmpty) {
-      problem = 'Enter your email.';
+      problem = strings.text('Enter your email.');
     } else if (_pass.text.isEmpty) {
-      problem = 'Enter your password.';
+      problem = strings.text('Enter your password.');
     }
     setState(() => _localError = problem);
     if (problem != null) return;
@@ -52,7 +55,9 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final vm = context.read<AuthViewModel>();
+    final strings = AppStrings.of(context);
     return Scaffold(
+      appBar: AppBar(actions: const [LanguageMenuButton()]),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -72,19 +77,21 @@ class _LoginScreenState extends State<LoginScreen> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const FadeSlideIn(
+                        FadeSlideIn(
                           child: Column(
                             children: [
                               AppLogo(size: 72),
                               SizedBox(height: 20),
                               Text(
-                                'Welcome back',
+                                strings.text('Welcome back'),
                                 textAlign: TextAlign.center,
                                 style: AppText.title,
                               ),
                               SizedBox(height: 8),
                               Text(
-                                'Log in to see your queue and your turn.',
+                                strings.text(
+                                  'Log in to see your queue and your turn.',
+                                ),
                                 textAlign: TextAlign.center,
                                 style: AppText.subtitle,
                               ),
@@ -98,7 +105,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               AppTextField(
-                                label: 'Email',
+                                label: strings.text('Email'),
                                 controller: _email,
                                 keyboard: TextInputType.emailAddress,
                                 textInputAction: TextInputAction.next,
@@ -107,7 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                               const SizedBox(height: 16),
                               AppTextField(
-                                label: 'Password',
+                                label: strings.text('Password'),
                                 controller: _pass,
                                 focusNode: _passFocus,
                                 password: true,
@@ -119,7 +126,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                         AppLink(
-                          'Forgot password?',
+                          strings.text('Forgot password?'),
                           alignment: Alignment.centerRight,
                           onPressed: () => Navigator.of(context).push(
                             MaterialPageRoute(
@@ -142,16 +149,16 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         const SizedBox(height: 8),
                         PrimaryButton(
-                          label: 'Log in',
-                          loadingLabel: 'Logging in…',
+                          label: strings.text('Log in'),
+                          loadingLabel: strings.text('Logging in…'),
                           loading: vm.signIn.running,
                           onPressed: _submit,
                         ),
                         const SizedBox(height: 24),
-                        const OrDivider('New to QueueLess?'),
+                        OrDivider(strings.text('New to QueueLess?')),
                         const SizedBox(height: 16),
                         SecondaryButton(
-                          label: 'Create an account',
+                          label: strings.text('Create an account'),
                           onPressed: () => Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => const SignUpScreen(),
@@ -160,7 +167,14 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         const SizedBox(height: 24),
                         HintLine(
-                          'Business owner? Contact the QueueLess developer (${AppInfo.developerContact}) to get a business account.',
+                          strings
+                              .text(
+                                'Business owner? Contact the QueueLess developer ({contact}) to get a business account.',
+                              )
+                              .replaceAll(
+                                '{contact}',
+                                AppInfo.developerContact,
+                              ),
                         ),
                       ],
                     ),

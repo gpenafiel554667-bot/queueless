@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/app_strings.dart';
 import '../../data/repositories/place_repository.dart';
 import '../../data/repositories/report_repository.dart';
 import '../../data/repositories/super_admin_repository.dart';
@@ -10,6 +11,7 @@ import 'reports_admin_screen.dart';
 import 'reports_admin_view_model.dart';
 import 'super_admin_view_model.dart';
 import 'terms_screen.dart';
+import '../shared/language_menu_button.dart';
 
 class SuperAdminShell extends StatelessWidget {
   const SuperAdminShell({super.key});
@@ -38,6 +40,7 @@ class _Shell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tabs = context.watch<AdminTabState>();
+    final strings = AppStrings.of(context);
     return Scaffold(
       body: IndexedStack(
         index: tabs.index,
@@ -48,27 +51,37 @@ class _Shell extends StatelessWidget {
           TermsScreen(),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: Colors.white,
-        selectedIndex: tabs.index,
-        onDestinationSelected: tabs.go,
-        destinations: const [
-          NavigationDestination(
-              icon: Icon(Icons.storefront_outlined),
-              selectedIcon: Icon(Icons.storefront),
-              label: 'Businesses'),
-          NavigationDestination(
-              icon: Icon(Icons.add_business_outlined),
-              selectedIcon: Icon(Icons.add_business),
-              label: 'Add'),
-          NavigationDestination(
-              icon: Icon(Icons.report_problem_outlined),
-              selectedIcon: Icon(Icons.report_problem),
-              label: 'Reports'),
-          NavigationDestination(
-              icon: Icon(Icons.description_outlined),
-              selectedIcon: Icon(Icons.description),
-              label: 'Terms'),
+      bottomNavigationBar: Row(
+        children: [
+          Expanded(
+            child: NavigationBar(
+              backgroundColor: Colors.white,
+              selectedIndex: tabs.index,
+              onDestinationSelected: tabs.go,
+              destinations: [
+                NavigationDestination(
+                    icon: Icon(Icons.storefront_outlined),
+                    selectedIcon: Icon(Icons.storefront),
+                    label: strings.text('Businesses')),
+                NavigationDestination(
+                    icon: Icon(Icons.add_business_outlined),
+                    selectedIcon: Icon(Icons.add_business),
+                    label: strings.text('Add')),
+                NavigationDestination(
+                    icon: Icon(Icons.report_problem_outlined),
+                    selectedIcon: Icon(Icons.report_problem),
+                    label: strings.text('Reports')),
+                NavigationDestination(
+                    icon: Icon(Icons.description_outlined),
+                    selectedIcon: Icon(Icons.description),
+                    label: strings.text('Terms')),
+              ],
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.only(right: 8),
+            child: LanguageMenuButton(),
+          ),
         ],
       ),
     );

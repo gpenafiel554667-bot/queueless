@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
+import '../../core/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../data/models/ticket.dart';
@@ -14,9 +16,9 @@ class HistoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
-        create: (c) => HistoryViewModel(c.read<HistoryRepository>()),
-        child: const _View(),
-      );
+    create: (c) => HistoryViewModel(c.read<HistoryRepository>()),
+    child: const _View(),
+  );
 }
 
 class _View extends StatelessWidget {
@@ -25,15 +27,20 @@ class _View extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<HistoryViewModel>();
+    final strings = AppStrings.of(context);
     Widget body;
     if (vm.loading) {
       body = const Center(child: CircularProgressIndicator());
     } else if (vm.error != null) {
-      body = EmptyState(title: 'Something went wrong', message: vm.error!);
+      body = EmptyState(
+        title: strings.text('Something went wrong'),
+        message: vm.error!,
+      );
     } else if (vm.tickets.isEmpty) {
-      body = const EmptyState(
-          title: 'No history yet',
-          message: 'Your finished visits will show here.');
+      body = EmptyState(
+        title: strings.text('No history yet'),
+        message: strings.text('Your finished visits will show here.'),
+      );
     } else {
       body = ListView.separated(
         itemCount: vm.tickets.length,
@@ -45,7 +52,7 @@ class _View extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.bg,
         surfaceTintColor: Colors.transparent,
-        title: const Text('Queue history'),
+        title: Text(strings.text('Queue history')),
       ),
       body: SafeArea(
         child: Padding(
@@ -74,31 +81,46 @@ class _Card extends StatelessWidget {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
-        onTap: () => Navigator.of(context).push(MaterialPageRoute(
-            builder: (_) => HistoryDetailsScreen(ticket: ticket))),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => HistoryDetailsScreen(ticket: ticket),
+          ),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Row(children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(ticket.ticketNo,
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      ticket.ticketNo,
                       style: const TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 2),
-                  Text(ticket.placeName,
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
-                  if (when.isNotEmpty)
-                    Text(when,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      ticket.placeName,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    if (when.isNotEmpty)
+                      Text(
+                        when,
                         style: const TextStyle(
-                            color: AppColors.muted, fontSize: 13)),
-                ],
+                          color: AppColors.muted,
+                          fontSize: 13,
+                        ),
+                      ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(width: 8),
-            ticketStatusTag(ticket.status),
-          ]),
+              const SizedBox(width: 8),
+              ticketStatusTag(ticket.status, strings: AppStrings.of(context)),
+            ],
+          ),
         ),
       ),
     );

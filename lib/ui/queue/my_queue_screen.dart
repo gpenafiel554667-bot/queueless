@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_strings.dart';
 import '../../core/result.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
@@ -26,17 +27,21 @@ class _View extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<MyQueueViewModel>();
+    final strings = AppStrings.of(context);
     final t = vm.ticket;
     Widget body;
     if (vm.loading) {
       body = const Center(child: CircularProgressIndicator());
     } else if (vm.error != null) {
-      body = EmptyState(title: 'Something went wrong', message: vm.error!);
+      body = EmptyState(
+        title: strings.text('Something went wrong'),
+        message: vm.error!,
+      );
     } else if (t == null) {
       body = EmptyState(
-        title: 'You are not in a queue',
-        message: 'Find a place and join the line from Home.',
-        actionLabel: 'Find a place',
+        title: strings.text('You are not in a queue'),
+        message: strings.text('Find a place and join the line from Home.'),
+        actionLabel: strings.text('Find a place'),
         onAction: () => context.read<UserTabState>().go(0),
       );
     } else {
@@ -49,7 +54,7 @@ class _View extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('My Queue', style: AppText.title),
+              Text(strings.text('My Queue'), style: AppText.title),
               const SizedBox(height: 16),
               Expanded(child: body),
             ],
@@ -65,43 +70,56 @@ class _TicketView extends StatelessWidget {
   final MyQueueViewModel vm;
   final Ticket ticket;
 
-  String _hint() {
+  String _hint(AppStrings strings) {
     final ahead = vm.peopleAhead;
     switch (ticket.status) {
       case TicketStatus.waiting:
-        if (ahead == 0) return 'You are next. Stay close to the counter.';
-        if (ahead <= 2) {
-          return 'Almost your turn, $ahead ${ahead == 1 ? 'person' : 'people'} ahead!';
+        if (ahead == 0) {
+          return strings.text('You are next. Stay close to the counter.');
         }
-        return 'You are in line. This screen updates by itself.';
+        if (ahead <= 2) {
+          return strings
+              .text('Almost your turn, {ahead} {people} ahead!')
+              .replaceAll('{ahead}', '$ahead')
+              .replaceAll(
+                '{people}',
+                strings.text(ahead == 1 ? 'person' : 'people'),
+              );
+        }
+        return strings.text('You are in line. This screen updates by itself.');
       case TicketStatus.called:
-        return 'It is your turn! Please go to the counter.';
+        return strings.text('It is your turn! Please go to the counter.');
       case TicketStatus.done:
-        return 'All done. Thank you for waiting.';
+        return strings.text('All done. Thank you for waiting.');
       case TicketStatus.skipped:
-        return 'You were skipped. You can join the queue again.';
+        return strings.text('You were skipped. You can join the queue again.');
       case TicketStatus.removed:
-        return 'You left this queue.';
+        return strings.text('You left this queue.');
     }
   }
 
   Future<void> _confirmLeave(BuildContext context) async {
+    final strings = AppStrings.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Leave the queue?'),
+        title: Text(strings.text('Leave the queue?')),
         content: Text(
-          'You will lose your number ${ticket.ticketNo}. You can join again later, but at the end of the line.',
+          strings
+              .text(
+                'You will lose your number {ticket}. You can join again later, but at the end of the line.',
+              )
+              .replaceAll('{ticket}', ticket.ticketNo),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Stay'),
+            child: Text(strings.text('Stay')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(
-              'Leave',
+            child: Text(
+              strings.text('Leave'),
               style: TextStyle(color: AppColors.skippedFg),
             ),
           ),
@@ -123,7 +141,8 @@ class _TicketView extends StatelessWidget {
     final waiting = ticket.status == TicketStatus.waiting;
     final called = ticket.status == TicketStatus.called;
     final filled = (5 - vm.peopleAhead).clamp(1, 5);
-    final hint = _hint();
+    final strings = AppStrings.of(context);
+    final hint = _hint(strings);
 
     return Column(
       children: [
@@ -144,8 +163,8 @@ class _TicketView extends StatelessWidget {
                 child: TicketCard(
                   child: Column(
                     children: [
-                      const Text(
-                        'Your number',
+                      Text(
+                        strings.text('Your number'),
                         style: TextStyle(color: AppColors.muted),
                       ),
                       const SizedBox(height: 8),
@@ -162,7 +181,10 @@ class _TicketView extends StatelessWidget {
                         ),
                         child: KeyedSubtree(
                           key: ValueKey(ticket.status),
-                          child: ticketStatusTag(ticket.status),
+                          child: ticketStatusTag(
+                            ticket.status,
+                            strings: strings,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -204,20 +226,24 @@ class _TicketView extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _Stat(
-                      'People ahead',
+                      strings.text('People ahead'),
                       waiting ? '${vm.peopleAhead}' : '-',
                     ),
                   ),
                   const SizedBox(width: 12),
-                  Expanded(child: _Stat('Now serving', vm.nowServing)),
+                  Expanded(
+                    child: _Stat(strings.text('Now serving'), vm.nowServing),
+                  ),
                 ],
               ),
               if (waiting) ...[
                 const SizedBox(height: 12),
                 Text(
                   vm.peopleAhead == 0
-                      ? 'You are next.'
-                      : 'Estimated wait: about ${vm.estimatedMinutes} min',
+                      ? strings.text('You are next.')
+                      : strings
+                            .text('Estimated wait: about {minutes} min')
+                            .replaceAll('{minutes}', '${vm.estimatedMinutes}'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(color: AppColors.muted),
                 ),
@@ -235,7 +261,11 @@ class _TicketView extends StatelessWidget {
                 foregroundColor: AppColors.skippedFg,
                 side: const BorderSide(color: AppColors.skippedFg, width: 2),
               ),
-              child: Text(vm.leave.running ? 'Leaving…' : 'Leave Queue'),
+              child: Text(
+                vm.leave.running
+                    ? strings.text('Leaving…')
+                    : strings.text('Leave Queue'),
+              ),
             ),
           )
         else
@@ -244,7 +274,7 @@ class _TicketView extends StatelessWidget {
               await vm.dismissFinished();
               if (context.mounted) context.read<UserTabState>().go(0);
             },
-            child: const Text('Back to places'),
+            child: Text(strings.text('Back to places')),
           ),
       ],
     );

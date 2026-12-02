@@ -1,7 +1,10 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+
+import '../../core/app_strings.dart';
 import '../../data/models/app_alert.dart';
 import '../../data/repositories/account_repository.dart';
 import '../../data/repositories/place_repository.dart';
@@ -64,22 +67,28 @@ class _ShellState extends State<_Shell> {
   void _show(AppAlert a) {
     HapticFeedback.heavyImpact();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      behavior: SnackBarBehavior.floating,
-      duration: const Duration(seconds: 6),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(a.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-          Text(a.message),
-        ],
+    final strings = AppStrings.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 6),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              strings.text(a.title),
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+            Text(strings.text(a.message)),
+          ],
+        ),
+        action: SnackBarAction(
+          label: strings.text('View'),
+          onPressed: () => context.read<UserTabState>().go(1),
+        ),
       ),
-      action: SnackBarAction(
-        label: 'View',
-        onPressed: () => context.read<UserTabState>().go(1),
-      ),
-    ));
+    );
   }
 
   @override
@@ -91,6 +100,7 @@ class _ShellState extends State<_Shell> {
   @override
   Widget build(BuildContext context) {
     final tabs = context.watch<UserTabState>();
+    final strings = AppStrings.of(context);
     return Scaffold(
       body: IndexedStack(
         index: tabs.index,
@@ -105,23 +115,27 @@ class _ShellState extends State<_Shell> {
         backgroundColor: Colors.white,
         selectedIndex: tabs.index,
         onDestinationSelected: tabs.go,
-        destinations: const [
+        destinations: [
           NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home),
-              label: 'Home'),
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: strings.text('Home'),
+          ),
           NavigationDestination(
-              icon: Icon(Icons.confirmation_number_outlined),
-              selectedIcon: Icon(Icons.confirmation_number),
-              label: 'My Queue'),
+            icon: Icon(Icons.confirmation_number_outlined),
+            selectedIcon: Icon(Icons.confirmation_number),
+            label: strings.text('My Queue'),
+          ),
           NavigationDestination(
-              icon: Icon(Icons.notifications_outlined),
-              selectedIcon: Icon(Icons.notifications),
-              label: 'Alerts'),
+            icon: Icon(Icons.notifications_outlined),
+            selectedIcon: Icon(Icons.notifications),
+            label: strings.text('Alerts'),
+          ),
           NavigationDestination(
-              icon: Icon(Icons.person_outline),
-              selectedIcon: Icon(Icons.person),
-              label: 'Profile'),
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: strings.text('Profile'),
+          ),
         ],
       ),
     );

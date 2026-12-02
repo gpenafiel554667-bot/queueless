@@ -1,6 +1,7 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../../core/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/place_card.dart';
@@ -15,21 +16,21 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
-        create: (c) => HomeViewModel(c.read<PlaceRepository>()),
-        child: const _HomeView(),
-      );
+    create: (c) => HomeViewModel(c.read<PlaceRepository>()),
+    child: const _HomeView(),
+  );
 }
 
 class _HomeView extends StatelessWidget {
   const _HomeView();
 
-  String _greeting(String name) {
+  String _greeting(String name, AppStrings strings) {
     final h = DateTime.now().hour;
     final hello = h < 12
-        ? 'Good morning'
+        ? strings.text('Good morning')
         : h < 18
-            ? 'Good afternoon'
-            : 'Good evening';
+        ? strings.text('Good afternoon')
+        : strings.text('Good evening');
     return name.isEmpty ? hello : '$hello, $name';
   }
 
@@ -37,6 +38,7 @@ class _HomeView extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.watch<HomeViewModel>();
     final auth = context.watch<AuthViewModel>();
+    final strings = AppStrings.of(context);
     final name = (auth.user?.displayName ?? '').trim().split(' ').first;
 
     return Scaffold(
@@ -46,57 +48,71 @@ class _HomeView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(children: [
-                Expanded(
-                  child: Text(_greeting(name),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _greeting(name, strings),
                       style: const TextStyle(
-                          fontSize: 26, fontWeight: FontWeight.w700)),
-                ),
-                IconButton(
-                  tooltip: 'Log out',
-                  onPressed: auth.signOut,
-                  icon: const Icon(Icons.logout),
-                ),
-              ]),
+                        fontSize: 26,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: strings.text('Log out'),
+                    onPressed: auth.signOut,
+                    icon: const Icon(Icons.logout),
+                  ),
+                ],
+              ),
               const SizedBox(height: 16),
               TextField(
                 onChanged: vm.setQuery,
                 decoration: InputDecoration(
-                  hintText: 'Search places',
+                  hintText: strings.text('Search places'),
                   prefixIcon: const Icon(Icons.search),
                   filled: true,
                   fillColor: Colors.white,
                   contentPadding: const EdgeInsets.symmetric(vertical: 16),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide:
-                        const BorderSide(color: Color(0xFFD5DBE8), width: 1.5),
+                    borderSide: const BorderSide(
+                      color: Color(0xFFD5DBE8),
+                      width: 1.5,
+                    ),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide:
-                        const BorderSide(color: AppColors.blue, width: 2),
+                    borderSide: const BorderSide(
+                      color: AppColors.blue,
+                      width: 2,
+                    ),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final f in vm.filters)
-                  ChoiceChip(
-                    label: Text(f),
-                    selected: vm.filter == f,
-                    showCheckmark: false,
-                    selectedColor: AppColors.blue,
-                    backgroundColor: const Color(0xFFE8EBF1),
-                    labelStyle: TextStyle(
-                      color: vm.filter == f ? Colors.white : AppColors.doneFg,
-                      fontWeight: FontWeight.w700,
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final f in vm.filters)
+                    ChoiceChip(
+                      label: Text(f == 'All' ? strings.text('All') : f),
+                      selected: vm.filter == f,
+                      showCheckmark: false,
+                      selectedColor: AppColors.blue,
+                      backgroundColor: const Color(0xFFE8EBF1),
+                      labelStyle: TextStyle(
+                        color: vm.filter == f ? Colors.white : AppColors.doneFg,
+                        fontWeight: FontWeight.w700,
+                      ),
+                      side: BorderSide.none,
+                      shape: const StadiumBorder(),
+                      onSelected: (_) => vm.setFilter(f),
                     ),
-                    side: BorderSide.none,
-                    shape: const StadiumBorder(),
-                    onSelected: (_) => vm.setFilter(f),
-                  ),
-              ]),
+                ],
+              ),
               const SizedBox(height: 16),
               Expanded(child: _Body(vm: vm)),
             ],
@@ -113,6 +129,7 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     if (vm.loading) {
       return ListView.separated(
         physics: const NeverScrollableScrollPhysics(),
@@ -123,15 +140,19 @@ class _Body extends StatelessWidget {
     }
 
     if (vm.error != null) {
-      return EmptyState(title: 'Something went wrong', message: vm.error!);
+      return EmptyState(
+        title: strings.text('Something went wrong'),
+        message: vm.error!,
+      );
     }
 
     final places = vm.places;
 
     if (places.isEmpty) {
-      return const EmptyState(
-          title: 'No places found',
-          message: 'Try another word or choose a different filter.');
+      return EmptyState(
+        title: strings.text('No places found'),
+        message: strings.text('Try another word or choose a different filter.'),
+      );
     }
 
     return ListView.separated(
@@ -143,8 +164,11 @@ class _Body extends StatelessWidget {
         delay: Duration(milliseconds: 60 * (i < 6 ? i : 6)),
         child: PlaceCard(
           place: places[i],
-          onTap: () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => PlaceDetailsScreen(placeId: places[i].id))),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => PlaceDetailsScreen(placeId: places[i].id),
+            ),
+          ),
         ),
       ),
     );

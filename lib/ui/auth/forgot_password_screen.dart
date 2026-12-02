@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/result.dart';
+import '../../core/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/motion.dart';
+import '../shared/language_menu_button.dart';
 import '../../data/repositories/account_repository.dart';
 import 'forgot_password_view_model.dart';
 
@@ -38,8 +40,9 @@ class _ViewState extends State<_View> {
   @override
   Widget build(BuildContext context) {
     final vm = context.read<ForgotPasswordViewModel>();
+    final strings = AppStrings.of(context);
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(actions: const [LanguageMenuButton()]),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -55,7 +58,7 @@ class _ViewState extends State<_View> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const FadeSlideIn(
+                      FadeSlideIn(
                         child: Column(
                           children: [
                             CircleAvatar(
@@ -69,13 +72,15 @@ class _ViewState extends State<_View> {
                             ),
                             SizedBox(height: 20),
                             Text(
-                              'Reset your password',
+                              strings.text('Reset your password'),
                               textAlign: TextAlign.center,
                               style: AppText.title,
                             ),
                             SizedBox(height: 8),
                             Text(
-                              'Enter your email and we will send you a reset link.',
+                              strings.text(
+                                'Enter your email and we will send you a reset link.',
+                              ),
                               textAlign: TextAlign.center,
                               style: AppText.subtitle,
                             ),
@@ -84,7 +89,7 @@ class _ViewState extends State<_View> {
                       ),
                       const SizedBox(height: 28),
                       AppTextField(
-                        label: 'Email',
+                        label: strings.text('Email'),
                         controller: _email,
                         keyboard: TextInputType.emailAddress,
                         textInputAction: TextInputAction.done,
@@ -103,24 +108,26 @@ class _ViewState extends State<_View> {
                                 child: ErrorBanner(r.error.toString()),
                               )
                             : vm.send.completed
-                            ? const Padding(
-                                padding: EdgeInsets.only(top: 16),
+                            ? Padding(
+                                padding: const EdgeInsets.only(top: 16),
                                 child: SuccessBanner(
-                                  'If an account exists for that email, a reset link was sent. Check your spam folder too.',
+                                  strings.text(
+                                    'If an account exists for that email, a reset link was sent. Check your spam folder too.',
+                                  ),
                                 ),
                               )
                             : const SizedBox(width: double.infinity),
                       ),
                       const SizedBox(height: 24),
                       PrimaryButton(
-                        label: 'Send reset link',
-                        loadingLabel: 'Sending…',
+                        label: strings.text('Send reset link'),
+                        loadingLabel: strings.text('Sending…'),
                         loading: vm.send.running,
                         onPressed: () => vm.send.execute(_email.text),
                       ),
                       const SizedBox(height: 8),
                       AppLink(
-                        'Back to log in',
+                        strings.text('Back to log in'),
                         onPressed: () => Navigator.of(context).pop(),
                       ),
                     ],

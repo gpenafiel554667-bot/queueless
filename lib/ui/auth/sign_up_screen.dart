@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_info.dart';
+import '../../core/app_strings.dart';
 import '../../core/result.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/motion.dart';
+import '../shared/language_menu_button.dart';
 import 'auth_view_model.dart';
 import 'privacy_notice_screen.dart';
 
@@ -38,19 +40,20 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   Future<void> _submit() async {
     final vm = context.read<AuthViewModel>();
+    final strings = AppStrings.of(context);
     if (vm.signUp.running) return;
     final name = _name.text.trim();
     final email = _email.text.trim();
 
     String? problem;
     if (name.isEmpty) {
-      problem = 'Enter your full name.';
+      problem = strings.text('Enter your full name.');
     } else if (email.isEmpty) {
-      problem = 'Enter your email.';
+      problem = strings.text('Enter your email.');
     } else if (_pass.text.length < 6) {
-      problem = 'Use at least 6 characters for the password.';
+      problem = strings.text('Use at least 6 characters for the password.');
     } else if (!_agree) {
-      problem = 'Please agree to the privacy notice to continue.';
+      problem = strings.text('Please agree to the privacy notice to continue.');
     }
     setState(() => _localError = problem);
     if (problem != null) return;
@@ -64,8 +67,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     final vm = context.read<AuthViewModel>();
+    final strings = AppStrings.of(context);
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(actions: const [LanguageMenuButton()]),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -85,17 +89,17 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const FadeSlideIn(
+                        FadeSlideIn(
                           child: Column(
                             children: [
                               Text(
-                                'Create your account',
+                                strings.text('Create your account'),
                                 textAlign: TextAlign.center,
                                 style: AppText.title,
                               ),
                               SizedBox(height: 8),
                               Text(
-                                'It takes less than a minute.',
+                                strings.text('It takes less than a minute.'),
                                 textAlign: TextAlign.center,
                                 style: AppText.subtitle,
                               ),
@@ -109,7 +113,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               AppTextField(
-                                label: 'Full name',
+                                label: strings.text('Full name'),
                                 controller: _name,
                                 textInputAction: TextInputAction.next,
                                 textCapitalization: TextCapitalization.words,
@@ -118,7 +122,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               ),
                               const SizedBox(height: 16),
                               AppTextField(
-                                label: 'Email',
+                                label: strings.text('Email'),
                                 controller: _email,
                                 focusNode: _emailFocus,
                                 keyboard: TextInputType.emailAddress,
@@ -128,11 +132,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               ),
                               const SizedBox(height: 16),
                               AppTextField(
-                                label: 'Password',
+                                label: strings.text('Password'),
                                 controller: _pass,
                                 focusNode: _passFocus,
                                 password: true,
-                                helper: 'At least 6 characters',
+                                helper: strings.text('At least 6 characters'),
                                 textInputAction: TextInputAction.done,
                                 autofillHints: const [
                                   AutofillHints.newPassword,
@@ -148,13 +152,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           controlAffinity: ListTileControlAffinity.leading,
                           value: _agree,
                           onChanged: (v) => setState(() => _agree = v ?? false),
-                          title: const Text(
-                            'I agree to the privacy notice. QueueLess keeps only my name, email, and queue records (RA 10173).',
+                          title: Text(
+                            strings.text(
+                              'I agree to the privacy notice. QueueLess keeps only my name, email, and queue records (RA 10173).',
+                            ),
                             style: TextStyle(fontSize: 14, height: 1.35),
                           ),
                         ),
                         AppLink(
-                          'Read the privacy notice',
+                          strings.text('Read the privacy notice'),
                           alignment: Alignment.centerLeft,
                           onPressed: () => Navigator.of(context).push(
                             MaterialPageRoute(
@@ -176,8 +182,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                 ),
                         ),
                         PrimaryButton(
-                          label: 'Create account',
-                          loadingLabel: 'Creating your account…',
+                          label: strings.text('Create account'),
+                          loadingLabel: strings.text('Creating your account…'),
                           loading: vm.signUp.running,
                           onPressed: _submit,
                         ),
@@ -186,19 +192,26 @@ class _SignUpScreenState extends State<SignUpScreen> {
                           alignment: WrapAlignment.center,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            const Text(
-                              'Already have an account?',
+                            Text(
+                              strings.text('Already have an account?'),
                               style: AppText.caption,
                             ),
                             AppLink(
-                              'Log in',
+                              strings.text('Log in'),
                               onPressed: () => Navigator.of(context).pop(),
                             ),
                           ],
                         ),
                         const SizedBox(height: 8),
                         HintLine(
-                          'This is for customers. Business owners: contact the developer (${AppInfo.developerContact}).',
+                          strings
+                              .text(
+                                'This is for customers. Business owners: contact the developer ({contact}).',
+                              )
+                              .replaceAll(
+                                '{contact}',
+                                AppInfo.developerContact,
+                              ),
                         ),
                       ],
                     ),

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/motion.dart';
 import '../auth/sign_up_screen.dart';
+import '../shared/language_menu_button.dart';
 import 'onboarding_view_model.dart';
 
 class WelcomeScreen extends StatelessWidget {
@@ -14,6 +16,7 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.read<OnboardingViewModel>();
     return Scaffold(
+      appBar: AppBar(actions: const [LanguageMenuButton()]),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -21,7 +24,7 @@ class WelcomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: ListView(children: const [
+                child: ListView(children: [
                   SizedBox(height: 16),
                   FadeSlideIn(
                     child: Align(
@@ -32,36 +35,36 @@ class WelcomeScreen extends StatelessWidget {
                   SizedBox(height: 24),
                   FadeSlideIn(
                     delay: Duration(milliseconds: 80),
-                    child: Text('Skip the line, not the service.',
+                    child: Text(AppStrings.of(context).text('Skip the line, not the service.'),
                         style: AppText.title),
                   ),
                   SizedBox(height: 8),
                   FadeSlideIn(
                     delay: Duration(milliseconds: 140),
                     child: Text(
-                        'Join queues from your phone and come back when it is almost your turn.',
+                        AppStrings.of(context).text('Join queues from your phone and come back when it is almost your turn.'),
                         style: AppText.subtitle),
                   ),
                   SizedBox(height: 24),
                   FadeSlideIn(
                     delay: Duration(milliseconds: 220),
-                    child: _Step('1', 'Pick a place',
-                        'Clinics, barbershops, and offices near you.'),
+                    child: _Step('1', AppStrings.of(context).text('Pick a place'),
+                        AppStrings.of(context).text('Clinics, barbershops, and offices near you.')),
                   ),
                   FadeSlideIn(
                     delay: Duration(milliseconds: 300),
-                    child: _Step('2', 'Get your number',
-                        'Join the line from your phone.'),
+                    child: _Step('2', AppStrings.of(context).text('Get your number'),
+                        AppStrings.of(context).text('Join the line from your phone.')),
                   ),
                   FadeSlideIn(
                     delay: Duration(milliseconds: 380),
-                    child: _Step('3', 'Come when called',
-                        'We alert you when your turn is near.'),
+                    child: _Step('3', AppStrings.of(context).text('Come when called'),
+                        AppStrings.of(context).text('We alert you when your turn is near.')),
                   ),
                 ]),
               ),
               PrimaryButton(
-                label: 'Create account',
+                label: AppStrings.of(context).text('Create account'),
                 onPressed: () async {
                   final nav = Navigator.of(context);
                   await vm.finish();
@@ -70,7 +73,7 @@ class WelcomeScreen extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 4),
-              AppLink('I already have an account', onPressed: vm.finish),
+              AppLink(AppStrings.of(context).text('I already have an account'), onPressed: vm.finish),
             ],
           ),
         ),

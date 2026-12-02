@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/app_strings.dart';
 import '../../data/repositories/admin_repository.dart';
 import '../../data/repositories/place_repository.dart';
 import 'admin_dashboard_screen.dart';
@@ -8,6 +9,7 @@ import 'admin_view_model.dart';
 import 'manage_queue_screen.dart';
 import 'place_settings_screen.dart';
 import '../auth/auth_view_model.dart';
+import '../shared/language_menu_button.dart';
 
 class AdminShell extends StatelessWidget {
   const AdminShell({super.key});
@@ -34,6 +36,7 @@ class _Shell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tabs = context.watch<AdminTabState>();
+    final strings = AppStrings.of(context);
     return Scaffold(
       body: IndexedStack(
         index: tabs.index,
@@ -43,23 +46,33 @@ class _Shell extends StatelessWidget {
           PlaceSettingsScreen(),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: Colors.white,
-        selectedIndex: tabs.index,
-        onDestinationSelected: tabs.go,
-        destinations: const [
-          NavigationDestination(
-              icon: Icon(Icons.dashboard_outlined),
-              selectedIcon: Icon(Icons.dashboard),
-              label: 'Dashboard'),
-          NavigationDestination(
-              icon: Icon(Icons.format_list_numbered),
-              selectedIcon: Icon(Icons.format_list_numbered),
-              label: 'Queue'),
-          NavigationDestination(
-              icon: Icon(Icons.settings_outlined),
-              selectedIcon: Icon(Icons.settings),
-              label: 'Settings'),
+      bottomNavigationBar: Row(
+        children: [
+          Expanded(
+            child: NavigationBar(
+              backgroundColor: Colors.white,
+              selectedIndex: tabs.index,
+              onDestinationSelected: tabs.go,
+              destinations: [
+                NavigationDestination(
+                    icon: Icon(Icons.dashboard_outlined),
+                    selectedIcon: Icon(Icons.dashboard),
+                    label: strings.text('Dashboard')),
+                NavigationDestination(
+                    icon: Icon(Icons.format_list_numbered),
+                    selectedIcon: Icon(Icons.format_list_numbered),
+                    label: strings.text('Queue')),
+                NavigationDestination(
+                    icon: Icon(Icons.settings_outlined),
+                    selectedIcon: Icon(Icons.settings),
+                    label: strings.text('Settings')),
+              ],
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.only(right: 8),
+            child: LanguageMenuButton(),
+          ),
         ],
       ),
     );

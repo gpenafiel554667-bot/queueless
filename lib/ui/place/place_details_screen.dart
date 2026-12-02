@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/result.dart';
+import '../../core/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/empty_state.dart';
@@ -37,6 +38,7 @@ class _View extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
     final vm = context.watch<PlaceDetailsViewModel>();
     final place = vm.place;
 
@@ -44,10 +46,13 @@ class _View extends StatelessWidget {
         ? vm.loading
               ? const Center(child: CircularProgressIndicator())
               : vm.error != null
-              ? EmptyState(title: 'Something went wrong', message: vm.error!)
-              : const EmptyState(
-                  title: 'Place not found',
-                  message: 'This place may have been removed.',
+              ? EmptyState(
+                  title: strings.text('Something went wrong'),
+                  message: vm.error!,
+                )
+              : EmptyState(
+                  title: strings.text('Place not found'),
+                  message: strings.text('This place may have been removed.'),
                 )
         : CustomScrollView(
             slivers: [
@@ -78,18 +83,24 @@ class _View extends StatelessWidget {
                     if (!place.acceptingQueue || place.isFull) ...[
                       HintLine(
                         place.suspended
-                            ? 'This business is not taking customers right now.'
+                            ? strings.text(
+                                'This business is not taking customers right now.',
+                              )
                             : !place.isOpen
-                            ? 'This place is closed right now. You can join when it opens.'
-                            : 'The queue is full right now. Please try again later.',
+                            ? strings.text(
+                                'This place is closed right now. You can join when it opens.',
+                              )
+                            : strings.text(
+                                'The queue is full right now. Please try again later.',
+                              ),
                       ),
                       const SizedBox(height: 16),
                     ],
                     TicketCard(
                       child: Column(
                         children: [
-                          const Text(
-                            'Now serving',
+                          Text(
+                            strings.text('Now serving'),
                             style: TextStyle(color: AppColors.muted),
                           ),
                           const SizedBox(height: 8),
@@ -101,12 +112,15 @@ class _View extends StatelessWidget {
                     Row(
                       children: [
                         Expanded(
-                          child: _Stat('Waiting', '${place.waitingCount}'),
+                          child: _Stat(
+                            strings.text('Waiting'),
+                            '${place.waitingCount}',
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: _Stat(
-                            'Est. wait',
+                            strings.text('Est. wait'),
                             '~${place.estimatedMinutes} min',
                           ),
                         ),
@@ -119,13 +133,15 @@ class _View extends StatelessWidget {
                         controlAffinity: ListTileControlAffinity.leading,
                         value: vm.priority,
                         onChanged: (v) => vm.setPriority(v ?? false),
-                        title: const Text(
-                          'Priority: Senior / PWD / Pregnant',
+                        title: Text(
+                          strings.text('Priority: Senior / PWD / Pregnant'),
                           style: TextStyle(fontSize: 14),
                         ),
                       ),
-                    const Text(
-                      'We only keep your name and queue records (RA 10173).',
+                    Text(
+                      strings.text(
+                        'We only keep your name and queue records (RA 10173).',
+                      ),
                       style: TextStyle(color: AppColors.muted, fontSize: 13),
                     ),
                   ]),
@@ -166,6 +182,7 @@ class _JoinAction extends StatelessWidget {
         child: ListenableBuilder(
           listenable: vm.join,
           builder: (context, _) {
+            final strings = AppStrings.of(context);
             final result = vm.join.result;
             final canJoin =
                 place.acceptingQueue && !place.isFull && !vm.join.running;
@@ -207,12 +224,12 @@ class _JoinAction extends StatelessWidget {
                       : null,
                   child: Text(
                     !place.acceptingQueue
-                        ? 'Closed'
+                        ? strings.text('Closed')
                         : place.isFull
-                        ? 'Queue full'
+                        ? strings.text('Queue full')
                         : vm.join.running
-                        ? 'Joining...'
-                        : 'Join Queue',
+                        ? strings.text('Joining...')
+                        : strings.text('Join Queue'),
                   ),
                 ),
               ],

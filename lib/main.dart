@@ -1,6 +1,8 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import 'core/app_strings.dart';
 import 'core/theme/app_theme.dart';
 import 'data/repositories/admin_repository.dart';
 import 'data/repositories/auth_repository.dart';
@@ -29,22 +31,25 @@ import 'data/services/history_service.dart';
 import 'data/services/report_service.dart';
 import 'data/services/settings_service.dart';
 import 'ui/onboarding/onboarding_view_model.dart';
+import 'ui/shared/language_view_model.dart';
+
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
+
 import 'data/repositories/photo_repository.dart';
 import 'data/services/photo_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-    
-if (!kIsWeb) {
-  await FirebaseAppCheck.instance.activate(
-    providerAndroid: kReleaseMode
-        ? const AndroidPlayIntegrityProvider()
-        : const AndroidDebugProvider(),
-  );
-}
+
+  if (!kIsWeb) {
+    await FirebaseAppCheck.instance.activate(
+      providerAndroid: kReleaseMode
+          ? const AndroidPlayIntegrityProvider()
+          : const AndroidDebugProvider(),
+    );
+  }
 
   final authRepo = AuthRepository(AuthService());
   final placeRepo = PlaceRepository(PlaceService());
@@ -57,36 +62,47 @@ if (!kIsWeb) {
   final reportRepo = ReportRepository(ReportService());
   final settingsRepo = SettingsRepository(SettingsService());
   final photoRepo = PhotoRepository(PhotoService());
-  runApp(MultiProvider(
-    providers: [
-      Provider<PlaceRepository>.value(value: placeRepo),
-      Provider<QueueRepository>.value(value: queueRepo),
-      Provider<AdminRepository>.value(value: adminRepo),
-      ChangeNotifierProvider(create: (_) => AuthViewModel(authRepo)),
-      ChangeNotifierProvider(create: (_) => UserTabState()),
-      Provider<SuperAdminRepository>.value(value: superAdminRepo),
-      Provider<AccountRepository>.value(value: accountRepo),
-      ChangeNotifierProvider(
-          create: (_) => ConnectivityViewModel(connectivityRepo)),
-      Provider<HistoryRepository>.value(value: historyRepo),
-      Provider<ReportRepository>.value(value: reportRepo),
-      ChangeNotifierProvider(create: (_) => OnboardingViewModel(settingsRepo)),
-      Provider<PhotoRepository>.value(value: photoRepo),
-    ],
-    child: const QueueLessApp(),
-  ));
+  runApp(
+    MultiProvider(
+      providers: [
+        Provider<PlaceRepository>.value(value: placeRepo),
+        Provider<QueueRepository>.value(value: queueRepo),
+        Provider<AdminRepository>.value(value: adminRepo),
+        ChangeNotifierProvider(create: (_) => AuthViewModel(authRepo)),
+        ChangeNotifierProvider(create: (_) => UserTabState()),
+        Provider<SuperAdminRepository>.value(value: superAdminRepo),
+        Provider<AccountRepository>.value(value: accountRepo),
+        ChangeNotifierProvider(
+          create: (_) => ConnectivityViewModel(connectivityRepo),
+        ),
+        Provider<HistoryRepository>.value(value: historyRepo),
+        Provider<ReportRepository>.value(value: reportRepo),
+        ChangeNotifierProvider(
+          create: (_) => OnboardingViewModel(settingsRepo),
+        ),
+        ChangeNotifierProvider(create: (_) => LanguageViewModel(settingsRepo)),
+        Provider<PhotoRepository>.value(value: photoRepo),
+      ],
+      child: const QueueLessApp(),
+    ),
+  );
 }
 
 class QueueLessApp extends StatelessWidget {
   const QueueLessApp({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-        title: 'QueueLess',
-        debugShowCheckedModeBanner: false,
-        theme: buildTheme(),
-        home: const AuthGate(),
-        builder: (context, child) =>
-            OfflineGate(child: child ?? const SizedBox.shrink()),
-      );
+  Widget build(BuildContext context) {
+    final strings = context.watch<LanguageViewModel>().strings;
+    return MaterialApp(
+      title: 'QueueLess',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      home: const AuthGate(),
+      builder: (context, child) => AppStringsScope(
+        strings: strings,
+        child: OfflineGate(child: child ?? const SizedBox.shrink()),
+      ),
+    );
+  }
 }
