@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../../core/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/empty_state.dart';
@@ -17,68 +19,116 @@ class AdminDashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<AdminViewModel>();
+    final strings = AppStrings.of(context);
     final place = vm.place;
 
     Widget body;
     if (vm.loading) {
       body = const Center(child: CircularProgressIndicator());
     } else if (vm.error != null) {
-      body = EmptyState(title: 'Something went wrong', message: vm.error!);
+      body = EmptyState(
+        title: strings.text('Something went wrong'),
+        message: vm.error!,
+      );
     } else if (place == null) {
-      body = const EmptyState(
-          title: 'No place selected',
-          message:
-              'No place is assigned to your account. Contact the QueueLess developer.');
+      body = EmptyState(
+        title: strings.text('No place selected'),
+        message: strings.text(
+          'No place is assigned to your account. Contact the QueueLess developer.',
+        ),
+      );
     } else {
-      body = Column(children: [
-        Expanded(
-          child: ListView(children: [
-            const PlaceSelector(),
-            const SizedBox(height: 16),
-            if (vm.suspended) ...[
-              const HintLine(
-                  'This business is suspended by the developer. Contact them to continue.'),
-              const SizedBox(height: 16),
-            ],
-            TicketCard(
-              child: Column(children: [
-                const Text('Now serving',
-                    style: TextStyle(color: AppColors.muted)),
-                const SizedBox(height: 8),
-                QueueNumber(vm.current?.ticketNo ?? '-'),
-              ]),
+      body = Column(
+        children: [
+          Expanded(
+            child: ListView(
+              children: [
+                const PlaceSelector(),
+                const SizedBox(height: 16),
+                if (vm.suspended) ...[
+                  HintLine(
+                    strings.text(
+                      'This business is suspended by the developer. Contact them to continue.',
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                TicketCard(
+                  child: Column(
+                    children: [
+                      Text(
+                        strings.text('Now serving'),
+                        style: TextStyle(color: AppColors.muted),
+                      ),
+                      const SizedBox(height: 8),
+                      QueueNumber(vm.current?.ticketNo ?? '-'),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    Expanded(
+                      child: StatBox(
+                        strings.text('Waiting'),
+                        '${vm.waitingCount}',
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: StatBox(
+                        strings.text('Tickets today'),
+                        '${vm.totalToday}',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: StatBox(
+                        strings.text('Served'),
+                        '${place.servedTodayCount}',
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: StatBox(
+                        strings.text('Skipped'),
+                        '${place.skippedTodayCount}',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: StatBox(
+                        strings.text('Avg wait'),
+                        _min(place.avgWaitMinutes),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: StatBox(
+                        strings.text('Avg service'),
+                        _min(place.avgServiceMinutes),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            Row(children: [
-              Expanded(child: StatBox('Waiting', '${vm.waitingCount}')),
-              const SizedBox(width: 12),
-              Expanded(child: StatBox('Tickets today', '${vm.totalToday}')),
-            ]),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(
-                  child: StatBox('Served', '${place.servedTodayCount}')),
-              const SizedBox(width: 12),
-              Expanded(
-                  child: StatBox('Skipped', '${place.skippedTodayCount}')),
-            ]),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(
-                  child: StatBox('Avg wait', _min(place.avgWaitMinutes))),
-              const SizedBox(width: 12),
-              Expanded(
-                  child:
-                      StatBox('Avg service', _min(place.avgServiceMinutes))),
-            ]),
-          ]),
-        ),
-        const SizedBox(height: 8),
-        FilledButton(
-          onPressed: () => context.read<AdminTabState>().go(1),
-          child: const Text('Open Queue'),
-        ),
-      ]);
+          ),
+          const SizedBox(height: 8),
+          FilledButton(
+            onPressed: () => context.read<AdminTabState>().go(1),
+            child: Text(strings.text('Open Queue')),
+          ),
+        ],
+      );
     }
 
     return Scaffold(
@@ -88,26 +138,35 @@ class AdminDashboardScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(children: [
-                Expanded(
-                  child: Text(place?.name ?? 'Admin dashboard',
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      place?.name ?? strings.text('Admin dashboard'),
                       style: const TextStyle(
-                          fontSize: 24, fontWeight: FontWeight.w700)),
-                ),
-                if (place != null)
-                  vm.suspended
-                      ? const StatusTag('Suspended', AppColors.skippedBg,
-                          AppColors.skippedFg)
-                      : StatusTag(
-                          place.isOpen ? 'Open' : 'Closed',
-                          place.isOpen
-                              ? const Color(0xFFE0E8FF)
-                              : AppColors.doneBg,
-                          place.isOpen
-                              ? const Color(0xFF1B3FCC)
-                              : AppColors.doneFg,
-                        ),
-              ]),
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  if (place != null)
+                    vm.suspended
+                        ? StatusTag(
+                            strings.text('Suspended'),
+                            AppColors.skippedBg,
+                            AppColors.skippedFg,
+                          )
+                        : StatusTag(
+                            strings.text(place.isOpen ? 'Open' : 'Closed'),
+                            place.isOpen
+                                ? const Color(0xFFE0E8FF)
+                                : AppColors.doneBg,
+                            place.isOpen
+                                ? const Color(0xFF1B3FCC)
+                                : AppColors.doneFg,
+                          ),
+                ],
+              ),
               const SizedBox(height: 16),
               Expanded(child: body),
             ],

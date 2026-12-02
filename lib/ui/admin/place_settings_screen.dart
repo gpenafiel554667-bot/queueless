@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../../core/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../data/models/place.dart';
@@ -15,24 +17,33 @@ class PlaceSettingsScreen extends StatelessWidget {
   const PlaceSettingsScreen({super.key});
 
   BoxDecoration get _card => BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE3E7EF)),
-      );
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(20),
+    border: Border.all(color: const Color(0xFFE3E7EF)),
+  );
 
   Future<void> _closeDay(BuildContext context, AdminViewModel vm) async {
-    final ok = await confirmDialog(context,
-        title: 'Close the day?',
-        message:
-            'Everyone still in line (${vm.waitingCount} waiting) is removed, the place closes, and tomorrow starts fresh.',
-        action: 'Close day');
+    final strings = AppStrings.of(context);
+    final ok = await confirmDialog(
+      context,
+      title: strings.text('Close the day?'),
+      message: strings
+          .text(
+            'Everyone still in line ({waiting} waiting) is removed, the place closes, and tomorrow starts fresh.',
+          )
+          .replaceAll('{waiting}', '${vm.waitingCount}'),
+      action: strings.text('Close day'),
+    );
     if (!ok || !context.mounted) return;
     await vm.closeDay.execute();
     if (!context.mounted) return;
     toastFailure(context, vm.closeDay.result);
     if (vm.closeDay.completed) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('Day closed. Tomorrow starts fresh.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(strings.text('Day closed. Tomorrow starts fresh.')),
+        ),
+      );
     }
   }
 
@@ -40,6 +51,7 @@ class PlaceSettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.watch<AdminViewModel>();
     final auth = context.watch<AuthViewModel>();
+    final strings = AppStrings.of(context);
     final place = vm.place;
 
     return Scaffold(
@@ -49,95 +61,128 @@ class PlaceSettingsScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Place Settings',
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
+              Text(
+                strings.text('Place Settings'),
+                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+              ),
               const SizedBox(height: 16),
               Expanded(
-                child: ListView(children: [
-                  const PlaceSelector(),
-                  const SizedBox(height: 16),
-                  if (place != null) ...[
-                    Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: _card,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(place.name,
+                child: ListView(
+                  children: [
+                    const PlaceSelector(),
+                    const SizedBox(height: 16),
+                    if (place != null) ...[
+                      Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: _card,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              place.name,
                               style: const TextStyle(
-                                  fontSize: 18, fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 4),
-                          Text('${place.address} - ${place.type}',
-                              style: const TextStyle(color: AppColors.muted)),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    if (vm.suspended) ...[
-                      const HintLine(
-                          'This business is suspended by the developer. Settings are locked.'),
-                      const SizedBox(height: 16),
-                    ],
-                    ListenableBuilder(
-                      listenable: vm.setOpen,
-                      builder: (context, _) => SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: const Text('Open for queueing',
-                            style: TextStyle(fontWeight: FontWeight.w700)),
-                        subtitle: Text(place.isOpen
-                            ? 'Customers can join the queue.'
-                            : 'Closed. Customers cannot join.'),
-                        value: place.isOpen,
-                        onChanged: (vm.setOpen.running || vm.suspended)
-                            ? null
-                            : (v) async {
-                                await vm.setOpen.execute(v);
-                                if (context.mounted) {
-                                  toastFailure(context, vm.setOpen.result);
-                                }
-                              },
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    _SettingsForm(
-                        key: ValueKey(place.id), place: place, vm: vm),
-                    const SizedBox(height: 16),
-                    ListenableBuilder(
-                      listenable: vm.closeDay,
-                      builder: (context, _) => OutlinedButton(
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(56),
-                          foregroundColor: AppColors.skippedFg,
-                          side: const BorderSide(color: AppColors.skippedFg),
+                                fontSize: 18,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${place.address} - ${place.type}',
+                              style: const TextStyle(color: AppColors.muted),
+                            ),
+                          ],
                         ),
-                        onPressed: (vm.closeDay.running || vm.suspended)
-                            ? null
-                            : () => _closeDay(context, vm),
-                        child: Text(vm.closeDay.running
-                            ? 'Closing...'
-                            : 'Close the day'),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    const HintLine(
-                        'Closing the day removes everyone still in line and closes the place. Do it at the end of each day.'),
+                      const SizedBox(height: 16),
+                      if (vm.suspended) ...[
+                        HintLine(
+                          strings.text(
+                            'This business is suspended by the developer. Settings are locked.',
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
+                      ListenableBuilder(
+                        listenable: vm.setOpen,
+                        builder: (context, _) => SwitchListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            strings.text('Open for queueing'),
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          subtitle: Text(
+                            strings.text(
+                              place.isOpen
+                                  ? 'Customers can join the queue.'
+                                  : 'Closed. Customers cannot join.',
+                            ),
+                          ),
+                          value: place.isOpen,
+                          onChanged: (vm.setOpen.running || vm.suspended)
+                              ? null
+                              : (v) async {
+                                  await vm.setOpen.execute(v);
+                                  if (context.mounted) {
+                                    toastFailure(context, vm.setOpen.result);
+                                  }
+                                },
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      _SettingsForm(
+                        key: ValueKey(place.id),
+                        place: place,
+                        vm: vm,
+                      ),
+                      const SizedBox(height: 16),
+                      ListenableBuilder(
+                        listenable: vm.closeDay,
+                        builder: (context, _) => OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            minimumSize: const Size.fromHeight(56),
+                            foregroundColor: AppColors.skippedFg,
+                            side: const BorderSide(color: AppColors.skippedFg),
+                          ),
+                          onPressed: (vm.closeDay.running || vm.suspended)
+                              ? null
+                              : () => _closeDay(context, vm),
+                          child: Text(
+                            vm.closeDay.running
+                                ? strings.text('Closing...')
+                                : strings.text('Close the day'),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      HintLine(
+                        strings.text(
+                          'Closing the day removes everyone still in line and closes the place. Do it at the end of each day.',
+                        ),
+                      ),
+                    ],
                   ],
-                ]),
+                ),
               ),
-                            TextButton(
-                onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const ReportScreen())),
-                child: const Text('Report a problem'),
+              TextButton(
+                onPressed: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const ReportScreen())),
+                child: Text(strings.text('Report a problem')),
               ),
-              Text('Signed in as ${auth.user?.email ?? ''}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.muted)),
+              Text(
+                strings
+                    .text('Signed in as {email}')
+                    .replaceAll('{email}', auth.user?.email ?? ''),
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.muted),
+              ),
               const SizedBox(height: 8),
               OutlinedButton(
                 style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(56)),
+                  minimumSize: const Size.fromHeight(56),
+                ),
                 onPressed: auth.signOut,
-                child: const Text('Log out'),
+                child: Text(strings.text('Log out')),
               ),
             ],
           ),
@@ -170,22 +215,26 @@ class _SettingsFormState extends State<_SettingsForm> {
   Future<void> _save() async {
     final vm = widget.vm;
     final maxQueue = int.tryParse(_max.text.trim()) ?? -1;
-    await vm.saveSettings.execute(PlaceSettings(
-      serviceMinutes: _minutes,
-      maxQueue: maxQueue,
-      priorityEnabled: _priority,
-    ));
+    await vm.saveSettings.execute(
+      PlaceSettings(
+        serviceMinutes: _minutes,
+        maxQueue: maxQueue,
+        priorityEnabled: _priority,
+      ),
+    );
     if (!mounted) return;
     toastFailure(context, vm.saveSettings.result);
     if (vm.saveSettings.completed) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('Settings saved.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppStrings.of(context).text('Settings saved.'))),
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final vm = widget.vm;
+    final strings = AppStrings.of(context);
     final locked = vm.suspended;
     final real = widget.place.avgServiceMinutes;
 
@@ -201,51 +250,78 @@ class _SettingsFormState extends State<_SettingsForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Queue settings',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            Text(
+              strings.text('Queue settings'),
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 16),
-            const Text('Average service time',
-                style: TextStyle(color: AppColors.muted)),
-            Row(children: [
-              IconButton(
-                tooltip: 'Less time',
-                onPressed: (!locked && _minutes > 1)
-                    ? () => setState(() => _minutes--)
-                    : null,
-                icon: const Icon(Icons.remove_circle_outline),
-              ),
-              Expanded(
-                child: Text('$_minutes min per person',
+            Text(
+              strings.text('Average service time'),
+              style: TextStyle(color: AppColors.muted),
+            ),
+            Row(
+              children: [
+                IconButton(
+                  tooltip: strings.text('Less time'),
+                  onPressed: (!locked && _minutes > 1)
+                      ? () => setState(() => _minutes--)
+                      : null,
+                  icon: const Icon(Icons.remove_circle_outline),
+                ),
+                Expanded(
+                  child: Text(
+                    strings
+                        .text('{minutes} min per person')
+                        .replaceAll('{minutes}', '$_minutes'),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w700)),
-              ),
-              IconButton(
-                tooltip: 'More time',
-                onPressed: (!locked && _minutes < QueueRules.maxServiceMinutes)
-                    ? () => setState(() => _minutes++)
-                    : null,
-                icon: const Icon(Icons.add_circle_outline),
-              ),
-            ]),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: strings.text('More time'),
+                  onPressed:
+                      (!locked && _minutes < QueueRules.maxServiceMinutes)
+                      ? () => setState(() => _minutes++)
+                      : null,
+                  icon: const Icon(Icons.add_circle_outline),
+                ),
+              ],
+            ),
             if (real != null)
-              Text('Real average today: $real min. Used for the wait estimate customers see.',
-                  style: const TextStyle(color: AppColors.muted, fontSize: 13))
+              Text(
+                strings
+                    .text(
+                      'Real average today: {minutes} min. Used for the wait estimate customers see.',
+                    )
+                    .replaceAll('{minutes}', '$real'),
+                style: const TextStyle(color: AppColors.muted, fontSize: 13),
+              )
             else
-              const Text('Used for the wait estimate customers see.',
-                  style: TextStyle(color: AppColors.muted, fontSize: 13)),
+              Text(
+                strings.text('Used for the wait estimate customers see.'),
+                style: TextStyle(color: AppColors.muted, fontSize: 13),
+              ),
             const SizedBox(height: 16),
             AppTextField(
-                label: 'Maximum queue size (0 = no limit)',
-                controller: _max,
-                keyboard: TextInputType.number),
+              label: strings.text('Maximum queue size (0 = no limit)'),
+              controller: _max,
+              keyboard: TextInputType.number,
+            ),
             const SizedBox(height: 8),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Priority lane',
-                  style: TextStyle(fontWeight: FontWeight.w700)),
-              subtitle: const Text(
-                  'Senior citizens, persons with disabilities, and pregnant women are called first.'),
+              title: Text(
+                strings.text('Priority lane'),
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              subtitle: Text(
+                strings.text(
+                  'Senior citizens, persons with disabilities, and pregnant women are called first.',
+                ),
+              ),
               value: _priority,
               onChanged: locked ? null : (v) => setState(() => _priority = v),
             ),
@@ -253,7 +329,10 @@ class _SettingsFormState extends State<_SettingsForm> {
             FilledButton(
               onPressed: (locked || vm.saveSettings.running) ? null : _save,
               child: Text(
-                  vm.saveSettings.running ? 'Saving...' : 'Save settings'),
+                vm.saveSettings.running
+                    ? strings.text('Saving...')
+                    : strings.text('Save settings'),
+              ),
             ),
           ],
         ),

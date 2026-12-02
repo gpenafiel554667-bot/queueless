@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_widgets.dart';
@@ -30,6 +31,7 @@ class ManageQueueScreen extends StatelessWidget {
   }
 
   Widget _content(BuildContext context, AdminViewModel vm) {
+    final strings = AppStrings.of(context);
     final busy =
         vm.callNext.running ||
         vm.finishCurrent.running ||
@@ -41,11 +43,14 @@ class ManageQueueScreen extends StatelessWidget {
     if (vm.loading) {
       body = const Center(child: CircularProgressIndicator());
     } else if (vm.error != null) {
-      body = EmptyState(title: 'Something went wrong', message: vm.error!);
+      body = EmptyState(
+        title: strings.text('Something went wrong'),
+        message: vm.error!,
+      );
     } else if (vm.place == null) {
-      body = const EmptyState(
-        title: 'No place selected',
-        message: 'Choose a place on the Dashboard.',
+      body = EmptyState(
+        title: strings.text('No place selected'),
+        message: strings.text('Choose a place on the Dashboard.'),
       );
     } else {
       final next = vm.next;
@@ -56,22 +61,24 @@ class ManageQueueScreen extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 16),
               children: [
                 if (vm.suspended) ...[
-                  const HintLine(
-                    'This business is suspended by the developer. Contact them to continue.',
+                  HintLine(
+                    strings.text(
+                      'This business is suspended by the developer. Contact them to continue.',
+                    ),
                   ),
                   const SizedBox(height: 16),
                 ],
                 if (vm.isEmptyQueue) ...[
-                  const HintLine('No one in line, nice!'),
+                  HintLine(strings.text('No one in line, nice!')),
                   const SizedBox(height: 16),
                 ],
                 _serving(context, vm, busy),
                 const SizedBox(height: 24),
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Waiting list',
+                        strings.text('Waiting list'),
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
@@ -89,8 +96,8 @@ class ManageQueueScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 if (vm.waiting.isEmpty)
-                  const Text(
-                    'Waiting tickets will appear here.',
+                  Text(
+                    strings.text('Waiting tickets will appear here.'),
                     style: TextStyle(color: AppColors.muted),
                   )
                 else
@@ -103,11 +110,13 @@ class ManageQueueScreen extends StatelessWidget {
             const SizedBox(height: 8),
             PrimaryButton(
               label: vm.suspended
-                  ? 'Business suspended'
+                  ? strings.text('Business suspended')
                   : next == null
-                  ? 'No one waiting'
-                  : 'Call Next ${next.ticketNo}',
-              loadingLabel: 'Calling...',
+                  ? strings.text('No one waiting')
+                  : strings
+                        .text('Call Next {ticket}')
+                        .replaceAll('{ticket}', next.ticketNo),
+              loadingLabel: strings.text('Calling...'),
               loading: vm.callNext.running,
               icon: Icons.notifications_active_outlined,
               onPressed: vm.canCallNext && !busy
@@ -126,8 +135,8 @@ class ManageQueueScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Manage Queue',
+              Text(
+                strings.text('Manage Queue'),
                 style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
               ),
               if (vm.place != null)
@@ -154,8 +163,8 @@ class ManageQueueScreen extends StatelessWidget {
     return TicketCard(
       child: Column(
         children: [
-          const Text(
-            'NOW SERVING',
+          Text(
+            AppStrings.of(context).text('NOW SERVING'),
             style: TextStyle(
               color: AppColors.muted,
               fontSize: 13,
@@ -171,18 +180,18 @@ class ManageQueueScreen extends StatelessWidget {
               spacing: 8,
               alignment: WrapAlignment.center,
               children: [
-                ticketStatusTag(cur.status),
+                ticketStatusTag(cur.status, strings: AppStrings.of(context)),
                 if (cur.priority)
-                  const StatusTag(
-                    'Priority',
+                  StatusTag(
+                    AppStrings.of(context).text('Priority'),
                     Color(0xFFE0E8FF),
                     Color(0xFF1B3FCC),
                   ),
               ],
             )
           else
-            const Text(
-              'No ticket is being served.',
+            Text(
+              AppStrings.of(context).text('No ticket is being served.'),
               style: TextStyle(color: AppColors.muted),
             ),
           if (cur != null) ...[
@@ -190,10 +199,16 @@ class ManageQueueScreen extends StatelessWidget {
             if (vm.calledMinutes != null) ...[
               vm.noShowSuspected
                   ? HintLine(
-                      'Called ${vm.calledMinutes} min ago. If they are not here, tap Skip.',
+                      AppStrings.of(context)
+                          .text(
+                            'Called {minutes} min ago. If they are not here, tap Skip.',
+                          )
+                          .replaceAll('{minutes}', '${vm.calledMinutes}'),
                     )
                   : Text(
-                      'Called ${vm.calledMinutes} min ago',
+                      AppStrings.of(context)
+                          .text('Called {minutes} min ago')
+                          .replaceAll('{minutes}', '${vm.calledMinutes}'),
                       style: const TextStyle(color: AppColors.muted),
                     ),
               const SizedBox(height: 12),
@@ -206,7 +221,7 @@ class ManageQueueScreen extends StatelessWidget {
                   ? null
                   : () => runCommand(context, vm.finishCurrent),
               icon: const Icon(Icons.check_circle_outline),
-              label: const Text('Done'),
+              label: Text(AppStrings.of(context).text('Done')),
             ),
             const SizedBox(height: 8),
             Row(
@@ -215,7 +230,7 @@ class ManageQueueScreen extends StatelessWidget {
                   child: OutlinedButton(
                     style: red,
                     onPressed: busy ? null : () => _skip(context, vm, cur),
-                    child: const Text('Skip'),
+                    child: Text(AppStrings.of(context).text('Skip')),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -225,7 +240,7 @@ class ManageQueueScreen extends StatelessWidget {
                     onPressed: busy
                         ? null
                         : () => _removeCurrent(context, vm, cur),
-                    child: const Text('Remove'),
+                    child: Text(AppStrings.of(context).text('Remove')),
                   ),
                 ),
               ],
@@ -241,11 +256,16 @@ class ManageQueueScreen extends StatelessWidget {
     AdminViewModel vm,
     Ticket cur,
   ) async {
+    final strings = AppStrings.of(context);
     final ok = await confirmDialog(
       context,
-      title: 'Skip ${cur.ticketNo}?',
-      message: 'The customer will be marked as skipped and must join the queue again.',
-      action: 'Skip',
+      title: strings
+          .text('Skip {ticket}?')
+          .replaceAll('{ticket}', cur.ticketNo),
+      message: strings.text(
+        'The customer will be marked as skipped and must join the queue again.',
+      ),
+      action: strings.text('Skip'),
     );
     if (ok && context.mounted) await runCommand(context, vm.skipCurrent);
   }
@@ -255,11 +275,14 @@ class ManageQueueScreen extends StatelessWidget {
     AdminViewModel vm,
     Ticket cur,
   ) async {
+    final strings = AppStrings.of(context);
     final ok = await confirmDialog(
       context,
-      title: 'Remove ${cur.ticketNo}?',
-      message: 'This ticket will be taken out of the queue.',
-      action: 'Remove',
+      title: strings
+          .text('Remove {ticket}?')
+          .replaceAll('{ticket}', cur.ticketNo),
+      message: strings.text('This ticket will be taken out of the queue.'),
+      action: strings.text('Remove'),
     );
     if (ok && context.mounted) await runCommand(context, vm.removeCurrent);
   }
@@ -269,11 +292,14 @@ class ManageQueueScreen extends StatelessWidget {
     AdminViewModel vm,
     Ticket t,
   ) async {
+    final strings = AppStrings.of(context);
     final ok = await confirmDialog(
       context,
-      title: 'Remove ${t.ticketNo}?',
-      message: 'This ticket will be taken out of the queue.',
-      action: 'Remove',
+      title: strings
+          .text('Remove {ticket}?')
+          .replaceAll('{ticket}', t.ticketNo),
+      message: strings.text('This ticket will be taken out of the queue.'),
+      action: strings.text('Remove'),
     );
     if (!ok || !context.mounted) return;
     await vm.removeTicket.execute(t);
@@ -287,6 +313,7 @@ class ManageQueueScreen extends StatelessWidget {
     bool busy,
     int position,
   ) {
+    final strings = AppStrings.of(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
@@ -320,11 +347,17 @@ class ManageQueueScreen extends StatelessWidget {
           ),
           if (t.priority) ...[
             const SizedBox(width: 8),
-            const StatusTag('Priority', Color(0xFFE0E8FF), Color(0xFF1B3FCC)),
+            StatusTag(
+              strings.text('Priority'),
+              Color(0xFFE0E8FF),
+              Color(0xFF1B3FCC),
+            ),
           ],
           const Spacer(),
           IconButton(
-            tooltip: 'Remove ${t.ticketNo}',
+            tooltip: strings
+                .text('Remove {ticket}')
+                .replaceAll('{ticket}', t.ticketNo),
             onPressed: busy ? null : () => _removeWaiting(context, vm, t),
             icon: const Icon(Icons.close),
           ),

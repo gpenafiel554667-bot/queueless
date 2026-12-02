@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
+import '../../core/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/empty_state.dart';
@@ -23,43 +25,52 @@ class _ReportsAdminScreenState extends State<ReportsAdminScreen> {
       d == null ? '' : DateFormat('MMM d, h:mm a').format(d);
 
   BoxDecoration get _card => BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE3E7EF)),
-      );
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(20),
+    border: Border.all(color: const Color(0xFFE3E7EF)),
+  );
 
-  Widget _report(BuildContext context, ReportsAdminViewModel vm, Report r) =>
-      Container(
-        padding: const EdgeInsets.all(16),
-        decoration: _card,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(children: [
+  Widget _report(BuildContext context, ReportsAdminViewModel vm, Report r) {
+    final strings = AppStrings.of(context);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: _card,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
               Expanded(
-                child: Text(r.category.label,
-                    style: const TextStyle(
-                        fontSize: 16, fontWeight: FontWeight.w700)),
+                child: Text(
+                  strings.text(r.category.label),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
-              reportStatusTag(r.status),
-            ]),
-            const SizedBox(height: 6),
-            Text(r.message),
-            const SizedBox(height: 6),
-            Text(
-              '${r.role == 'admin' ? 'Business admin' : 'Customer'}'
-              '${r.email.isEmpty ? '' : ' - ${r.email}'}'
-              '${_when(r.createdAt).isEmpty ? '' : ' - ${_when(r.createdAt)}'}',
-              style: const TextStyle(color: AppColors.muted, fontSize: 13),
-            ),
-            const SizedBox(height: 12),
-            ListenableBuilder(
-              listenable: vm.setStatus,
-              builder: (context, _) =>
-                  Wrap(spacing: 8, runSpacing: 8, children: [
+              reportStatusTag(r.status, strings: strings),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(r.message),
+          const SizedBox(height: 6),
+          Text(
+            '${strings.text(r.role == 'admin' ? 'Business admin' : 'Customer')}'
+            '${r.email.isEmpty ? '' : ' - ${r.email}'}'
+            '${_when(r.createdAt).isEmpty ? '' : ' - ${_when(r.createdAt)}'}',
+            style: const TextStyle(color: AppColors.muted, fontSize: 13),
+          ),
+          const SizedBox(height: 12),
+          ListenableBuilder(
+            listenable: vm.setStatus,
+            builder: (context, _) => Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
                 for (final s in ReportStatus.values)
                   ChoiceChip(
-                    label: Text(s.label),
+                    label: Text(strings.text(s.label)),
                     selected: r.status == s,
                     showCheckmark: false,
                     selectedColor: AppColors.blue,
@@ -79,52 +90,70 @@ class _ReportsAdminScreenState extends State<ReportsAdminScreen> {
                             }
                           },
                   ),
-              ]),
+              ],
             ),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
+  }
 
-  Widget _feedbackCard(FeedbackEntry f) => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: _card,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(children: [
+  Widget _feedbackCard(BuildContext context, FeedbackEntry f) {
+    final strings = AppStrings.of(context);
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: _card,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
               for (var i = 1; i <= 5; i++)
-                Icon(i <= f.rating ? Icons.star : Icons.star_border,
-                    size: 20,
-                    color:
-                        i <= f.rating ? AppColors.waitingFg : AppColors.muted),
+                Icon(
+                  i <= f.rating ? Icons.star : Icons.star_border,
+                  size: 20,
+                  color: i <= f.rating ? AppColors.waitingFg : AppColors.muted,
+                ),
               const Spacer(),
-              Text(_when(f.createdAt),
-                  style: const TextStyle(color: AppColors.muted, fontSize: 13)),
-            ]),
-            if (f.message.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(f.message),
+              Text(
+                _when(f.createdAt),
+                style: const TextStyle(color: AppColors.muted, fontSize: 13),
+              ),
             ],
-            const SizedBox(height: 6),
-            Text(f.role == 'admin' ? 'Business admin' : 'Customer',
-                style: const TextStyle(color: AppColors.muted, fontSize: 13)),
+          ),
+          if (f.message.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(f.message),
           ],
-        ),
-      );
+          const SizedBox(height: 6),
+          Text(
+            strings.text(f.role == 'admin' ? 'Business admin' : 'Customer'),
+            style: const TextStyle(color: AppColors.muted, fontSize: 13),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<ReportsAdminViewModel>();
+    final strings = AppStrings.of(context);
 
     Widget body;
     if (vm.loading) {
       body = const Center(child: CircularProgressIndicator());
     } else if (vm.error != null) {
-      body = EmptyState(title: 'Something went wrong', message: vm.error!);
+      body = EmptyState(
+        title: strings.text('Something went wrong'),
+        message: vm.error!,
+      );
     } else if (_tab == 0) {
       body = vm.reports.isEmpty
-          ? const EmptyState(
-              title: 'No reports', message: 'Nothing has been reported yet.')
+          ? EmptyState(
+              title: strings.text('No reports'),
+              message: strings.text('Nothing has been reported yet.'),
+            )
           : ListView.separated(
               itemCount: vm.reports.length,
               separatorBuilder: (_, _) => const SizedBox(height: 12),
@@ -133,22 +162,39 @@ class _ReportsAdminScreenState extends State<ReportsAdminScreen> {
     } else {
       final avg = vm.averageRating;
       body = vm.feedback.isEmpty
-          ? const EmptyState(
-              title: 'No feedback', message: 'No feedback has been sent yet.')
-          : Column(children: [
-              if (avg != null) ...[
-                HintLine(
-                    'Average rating ${avg.toStringAsFixed(1)} from ${vm.feedback.length} ${vm.feedback.length == 1 ? 'response' : 'responses'}.'),
-                const SizedBox(height: 12),
-              ],
-              Expanded(
-                child: ListView.separated(
-                  itemCount: vm.feedback.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (context, i) => _feedbackCard(vm.feedback[i]),
+          ? EmptyState(
+              title: strings.text('No feedback'),
+              message: strings.text('No feedback has been sent yet.'),
+            )
+          : Column(
+              children: [
+                if (avg != null) ...[
+                  HintLine(
+                    strings
+                        .text(
+                          'Average rating {rating} from {count} {responses}.',
+                        )
+                        .replaceAll('{rating}', avg.toStringAsFixed(1))
+                        .replaceAll('{count}', '${vm.feedback.length}')
+                        .replaceAll(
+                          '{responses}',
+                          strings.text(
+                            vm.feedback.length == 1 ? 'response' : 'responses',
+                          ),
+                        ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                Expanded(
+                  child: ListView.separated(
+                    itemCount: vm.feedback.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (context, i) =>
+                        _feedbackCard(context, vm.feedback[i]),
+                  ),
                 ),
-              ),
-            ]);
+              ],
+            );
     }
 
     return Scaffold(
@@ -158,15 +204,24 @@ class _ReportsAdminScreenState extends State<ReportsAdminScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Reports',
-                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700)),
-              Text('${vm.openCount} not fixed yet',
-                  style: const TextStyle(color: AppColors.muted)),
+              Text(
+                strings.text('Reports'),
+                style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+              ),
+              Text(
+                strings
+                    .text('{count} not fixed yet')
+                    .replaceAll('{count}', '${vm.openCount}'),
+                style: const TextStyle(color: AppColors.muted),
+              ),
               const SizedBox(height: 16),
               SegmentedButton<int>(
-                segments: const [
-                  ButtonSegment(value: 0, label: Text('Reports')),
-                  ButtonSegment(value: 1, label: Text('Feedback')),
+                segments: [
+                  ButtonSegment(value: 0, label: Text(strings.text('Reports'))),
+                  ButtonSegment(
+                    value: 1,
+                    label: Text(strings.text('Feedback')),
+                  ),
                 ],
                 selected: {_tab},
                 onSelectionChanged: (s) => setState(() => _tab = s.first),

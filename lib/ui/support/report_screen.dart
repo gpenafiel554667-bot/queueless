@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../../core/app_strings.dart';
 import '../../core/result.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
@@ -16,12 +18,12 @@ class ReportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
-        create: (c) => ReportViewModel(
-          c.read<ReportRepository>(),
-          c.read<AuthViewModel>().user?.role ?? UserRole.user,
-        ),
-        child: const _View(),
-      );
+    create: (c) => ReportViewModel(
+      c.read<ReportRepository>(),
+      c.read<AuthViewModel>().user?.role ?? UserRole.user,
+    ),
+    child: const _View(),
+  );
 }
 
 class _View extends StatefulWidget {
@@ -43,13 +45,15 @@ class _ViewState extends State<_View> {
 
   Future<void> _submit() async {
     final vm = context.read<ReportViewModel>();
+    final strings = AppStrings.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
     await vm.send.execute((_category, _message.text));
     if (!mounted) return;
     if (vm.send.completed) {
       messenger.showSnackBar(
-          const SnackBar(content: Text('Report sent. Thank you!')));
+        SnackBar(content: Text(strings.text('Report sent. Thank you!'))),
+      );
       nav.pop();
     }
   }
@@ -57,6 +61,7 @@ class _ViewState extends State<_View> {
   @override
   Widget build(BuildContext context) {
     final vm = context.read<ReportViewModel>();
+    final strings = AppStrings.of(context);
     final email = context.read<AuthViewModel>().user?.email ?? '';
     return Scaffold(
       appBar: AppBar(
@@ -64,9 +69,10 @@ class _ViewState extends State<_View> {
         surfaceTintColor: Colors.transparent,
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const MyReportsScreen())),
-            child: const Text('My reports'),
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute(builder: (_) => const MyReportsScreen())),
+            child: Text(strings.text('My reports')),
           ),
         ],
       ),
@@ -86,63 +92,90 @@ class _ViewState extends State<_View> {
                       color: AppColors.skippedBg,
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: Row(children: const [
-                      Icon(Icons.report_problem_outlined,
-                          color: AppColors.skippedFg),
-                      SizedBox(width: 12),
-                      Expanded(
-                        child: Text('Something wrong? Tell us.',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.report_problem_outlined,
+                          color: AppColors.skippedFg,
+                        ),
+                        SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            strings.text('Something wrong? Tell us.'),
                             style: TextStyle(
-                                color: AppColors.skippedFg,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 16)),
-                      ),
-                    ]),
+                              color: AppColors.skippedFg,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 16,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 24),
-                  const Text('What kind of problem?',
-                      style: TextStyle(color: AppColors.muted)),
+                  Text(
+                    strings.text('What kind of problem?'),
+                    style: TextStyle(color: AppColors.muted),
+                  ),
                   const SizedBox(height: 8),
-                  Wrap(spacing: 8, runSpacing: 8, children: [
-                    for (final c in ReportCategory.values)
-                      ChoiceChip(
-                        label: Text(c.label),
-                        selected: _category == c,
-                        showCheckmark: false,
-                        selectedColor: AppColors.skippedFg,
-                        backgroundColor: const Color(0xFFE8EBF1),
-                        labelStyle: TextStyle(
-                          color: _category == c
-                              ? Colors.white
-                              : AppColors.doneFg,
-                          fontWeight: FontWeight.w700,
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final c in ReportCategory.values)
+                        ChoiceChip(
+                          label: Text(strings.text(c.label)),
+                          selected: _category == c,
+                          showCheckmark: false,
+                          selectedColor: AppColors.skippedFg,
+                          backgroundColor: const Color(0xFFE8EBF1),
+                          labelStyle: TextStyle(
+                            color: _category == c
+                                ? Colors.white
+                                : AppColors.doneFg,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          side: BorderSide.none,
+                          shape: const StadiumBorder(),
+                          onSelected: (_) => setState(() => _category = c),
                         ),
-                        side: BorderSide.none,
-                        shape: const StadiumBorder(),
-                        onSelected: (_) => setState(() => _category = c),
-                      ),
-                  ]),
+                    ],
+                  ),
                   const SizedBox(height: 24),
                   MessageField(
-                    label: 'What happened?',
+                    label: strings.text('What happened?'),
                     controller: _message,
-                    hint: 'For example: my number did not move for 30 minutes.',
+                    hint: strings.text(
+                      'For example: my number did not move for 30 minutes.',
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  HintLine('We may email you at $email about this report.'),
+                  HintLine(
+                    strings
+                        .text('We may email you at {email} about this report.')
+                        .replaceAll('{email}', email),
+                  ),
                   if (r is Failure<void>) ...[
                     const SizedBox(height: 16),
-                    Text(r.error.toString(),
-                        style: const TextStyle(
-                            color: AppColors.skippedFg,
-                            fontWeight: FontWeight.w600)),
+                    Text(
+                      r.error.toString(),
+                      style: const TextStyle(
+                        color: AppColors.skippedFg,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ],
                   const SizedBox(height: 24),
                   FilledButton(
                     style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.skippedFg),
+                      backgroundColor: AppColors.skippedFg,
+                    ),
                     onPressed: vm.send.running ? null : _submit,
-                    child: Text(vm.send.running ? 'Sending...' : 'Send report'),
+                    child: Text(
+                      vm.send.running
+                          ? strings.text('Sending...')
+                          : strings.text('Send report'),
+                    ),
                   ),
                 ],
               );

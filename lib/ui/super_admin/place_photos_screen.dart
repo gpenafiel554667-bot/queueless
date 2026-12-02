@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../../core/app_strings.dart';
 import '../../core/cloudinary_config.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
@@ -18,99 +20,133 @@ class PlacePhotosScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
-        create: (c) => PlacePhotosViewModel(
-          placeId: placeId,
-          photos: c.read<PhotoRepository>(),
-          admin: c.read<SuperAdminRepository>(),
-          places: c.read<PlaceRepository>(),
-        ),
-        child: const _View(),
-      );
+    create: (c) => PlacePhotosViewModel(
+      placeId: placeId,
+      photos: c.read<PhotoRepository>(),
+      admin: c.read<SuperAdminRepository>(),
+      places: c.read<PlaceRepository>(),
+    ),
+    child: const _View(),
+  );
 }
 
 class _View extends StatelessWidget {
   const _View();
 
   Future<void> _remove(
-      BuildContext context, PlacePhotosViewModel vm, String url) async {
-    final ok = await confirmDialog(context,
-        title: 'Remove this photo?',
-        message:
-            'It is removed from the app. The file stays in your Cloudinary account until you delete it there.',
-        action: 'Remove');
+    BuildContext context,
+    PlacePhotosViewModel vm,
+    String url,
+  ) async {
+    final strings = AppStrings.of(context);
+    final ok = await confirmDialog(
+      context,
+      title: strings.text('Remove this photo?'),
+      message: strings.text(
+        'It is removed from the app. The file stays in your Cloudinary account until you delete it there.',
+      ),
+      action: strings.text('Remove'),
+    );
     if (!ok || !context.mounted) return;
     await vm.remove.execute(url);
     if (context.mounted) toastFailure(context, vm.remove.result);
   }
 
   Future<void> _makeMain(
-      BuildContext context, PlacePhotosViewModel vm, String url) async {
+    BuildContext context,
+    PlacePhotosViewModel vm,
+    String url,
+  ) async {
     await vm.makeMain.execute(url);
     if (context.mounted) toastFailure(context, vm.makeMain.result);
   }
 
-  Widget _tile(BuildContext context, PlacePhotosViewModel vm, String url,
-      int index, bool busy) {
+  Widget _tile(
+    BuildContext context,
+    PlacePhotosViewModel vm,
+    String url,
+    int index,
+    bool busy,
+  ) {
+    final strings = AppStrings.of(context);
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
-      child: Stack(fit: StackFit.expand, children: [
-        PlaceImage(url, width: 500, label: 'Photo ${index + 1}'),
-        if (index == 0)
-          Positioned(
-            left: 8,
-            top: 8,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColors.ink,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Text('Main',
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          PlaceImage(
+            url,
+            width: 500,
+            label: strings
+                .text('Photo {number}')
+                .replaceAll('{number}', '${index + 1}'),
+          ),
+          if (index == 0)
+            Positioned(
+              left: 8,
+              top: 8,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.ink,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  strings.text('Main'),
                   style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700)),
-            ),
-          ),
-        Positioned(
-          right: 4,
-          top: 4,
-          child: IconButton.filledTonal(
-            tooltip: 'Remove photo',
-            onPressed: busy ? null : () => _remove(context, vm, url),
-            icon: const Icon(Icons.close),
-          ),
-        ),
-        if (index != 0)
-          Positioned(
-            left: 8,
-            bottom: 8,
-            child: FilledButton.tonal(
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 36),
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
-              onPressed: busy ? null : () => _makeMain(context, vm, url),
-              child: const Text('Make main'),
+            ),
+          Positioned(
+            right: 4,
+            top: 4,
+            child: IconButton.filledTonal(
+              tooltip: strings.text('Remove photo'),
+              onPressed: busy ? null : () => _remove(context, vm, url),
+              icon: const Icon(Icons.close),
             ),
           ),
-      ]),
+          if (index != 0)
+            Positioned(
+              left: 8,
+              bottom: 8,
+              child: FilledButton.tonal(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 36),
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                ),
+                onPressed: busy ? null : () => _makeMain(context, vm, url),
+                child: Text(strings.text('Make main')),
+              ),
+            ),
+        ],
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<PlacePhotosViewModel>();
+    final strings = AppStrings.of(context);
     final place = vm.place;
 
     Widget body;
     if (vm.loading) {
       body = const Center(child: CircularProgressIndicator());
     } else if (vm.error != null) {
-      body = EmptyState(title: 'Something went wrong', message: vm.error!);
+      body = EmptyState(
+        title: strings.text('Something went wrong'),
+        message: vm.error!,
+      );
     } else if (place == null) {
-      body = const EmptyState(
-          title: 'Place not found', message: 'This place may have been removed.');
+      body = EmptyState(
+        title: strings.text('Place not found'),
+        message: strings.text('This place may have been removed.'),
+      );
     } else {
       body = ListenableBuilder(
         listenable: Listenable.merge([vm.add, vm.remove, vm.makeMain]),
@@ -122,20 +158,31 @@ class _View extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (!CloudinaryConfig.isConfigured) ...[
-                const HintLine(
-                    'Photo upload is not set up yet. Add your Cloudinary names in lib/core/cloudinary_config.dart.'),
+                HintLine(
+                  strings.text(
+                    'Photo upload is not set up yet. Add your Cloudinary names in lib/core/cloudinary_config.dart.',
+                  ),
+                ),
                 const SizedBox(height: 12),
               ],
               Text(
-                '${urls.length}/${PhotoRules.maxPhotos} photos. The first one is the main photo.',
+                strings
+                    .text(
+                      '{count}/{max} photos. The first one is the main photo.',
+                    )
+                    .replaceAll('{count}', '${urls.length}')
+                    .replaceAll('{max}', '${PhotoRules.maxPhotos}'),
                 style: const TextStyle(color: AppColors.muted),
               ),
               const SizedBox(height: 12),
               Expanded(
                 child: urls.isEmpty
-                    ? const EmptyState(
-                        title: 'No photos yet',
-                        message: 'Add photos so customers can see the place.')
+                    ? EmptyState(
+                        title: strings.text('No photos yet'),
+                        message: strings.text(
+                          'Add photos so customers can see the place.',
+                        ),
+                      )
                     : GridView.count(
                         crossAxisCount: 2,
                         mainAxisSpacing: 12,
@@ -152,11 +199,13 @@ class _View extends StatelessWidget {
                 onPressed: (busy || !vm.canAdd)
                     ? null
                     : () => runCommand(context, vm.add),
-                child: Text(vm.add.running
-                    ? 'Uploading...'
-                    : vm.canAdd
-                        ? 'Add photo'
-                        : 'Photo limit reached'),
+                child: Text(
+                  vm.add.running
+                      ? strings.text('Uploading...')
+                      : vm.canAdd
+                      ? strings.text('Add photo')
+                      : strings.text('Photo limit reached'),
+                ),
               ),
             ],
           );
@@ -168,7 +217,7 @@ class _View extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: AppColors.bg,
         surfaceTintColor: Colors.transparent,
-        title: Text(place?.name ?? 'Photos'),
+        title: Text(place?.name ?? strings.text('Photos')),
       ),
       body: SafeArea(
         child: Padding(

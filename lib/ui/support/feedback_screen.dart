@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../../core/app_strings.dart';
 import '../../core/result.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/message_field.dart';
@@ -13,12 +15,12 @@ class FeedbackScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
-        create: (c) => FeedbackViewModel(
-          c.read<ReportRepository>(),
-          c.read<AuthViewModel>().user?.role ?? UserRole.user,
-        ),
-        child: const _View(),
-      );
+    create: (c) => FeedbackViewModel(
+      c.read<ReportRepository>(),
+      c.read<AuthViewModel>().user?.role ?? UserRole.user,
+    ),
+    child: const _View(),
+  );
 }
 
 class _View extends StatefulWidget {
@@ -40,13 +42,15 @@ class _ViewState extends State<_View> {
 
   Future<void> _submit() async {
     final vm = context.read<FeedbackViewModel>();
+    final strings = AppStrings.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
     await vm.send.execute((_rating, _message.text));
     if (!mounted) return;
     if (vm.send.completed) {
       messenger.showSnackBar(
-          const SnackBar(content: Text('Thank you for your feedback!')));
+        SnackBar(content: Text(strings.text('Thank you for your feedback!'))),
+      );
       nav.pop();
     }
   }
@@ -54,11 +58,12 @@ class _ViewState extends State<_View> {
   @override
   Widget build(BuildContext context) {
     final vm = context.read<FeedbackViewModel>();
+    final strings = AppStrings.of(context);
     return Scaffold(
       appBar: AppBar(
         backgroundColor: AppColors.bg,
         surfaceTintColor: Colors.transparent,
-        title: const Text('Send feedback'),
+        title: Text(strings.text('Send feedback')),
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -70,42 +75,54 @@ class _ViewState extends State<_View> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text('How is QueueLess working for you?',
-                      style:
-                          TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                  Text(
+                    strings.text('How is QueueLess working for you?'),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  ),
                   const SizedBox(height: 12),
-                  Row(children: [
-                    for (var i = 1; i <= 5; i++)
-                      IconButton(
-                        tooltip: '$i ${i == 1 ? 'star' : 'stars'}',
-                        iconSize: 36,
-                        onPressed: () => setState(() => _rating = i),
-                        icon: Icon(
-                          i <= _rating ? Icons.star : Icons.star_border,
-                          color: i <= _rating
-                              ? AppColors.waitingFg
-                              : AppColors.muted,
+                  Row(
+                    children: [
+                      for (var i = 1; i <= 5; i++)
+                        IconButton(
+                          tooltip:
+                              '$i ${strings.text(i == 1 ? 'star' : 'stars')}',
+                          iconSize: 36,
+                          onPressed: () => setState(() => _rating = i),
+                          icon: Icon(
+                            i <= _rating ? Icons.star : Icons.star_border,
+                            color: i <= _rating
+                                ? AppColors.waitingFg
+                                : AppColors.muted,
+                          ),
                         ),
-                      ),
-                  ]),
+                    ],
+                  ),
                   const SizedBox(height: 16),
                   MessageField(
-                    label: 'Your message (optional)',
+                    label: strings.text('Your message (optional)'),
                     controller: _message,
-                    hint: 'What do you like? What should we improve?',
+                    hint: strings.text(
+                      'What do you like? What should we improve?',
+                    ),
                   ),
                   if (r is Failure<void>) ...[
                     const SizedBox(height: 16),
-                    Text(r.error.toString(),
-                        style: const TextStyle(
-                            color: AppColors.skippedFg,
-                            fontWeight: FontWeight.w600)),
+                    Text(
+                      r.error.toString(),
+                      style: const TextStyle(
+                        color: AppColors.skippedFg,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ],
                   const SizedBox(height: 24),
                   FilledButton(
                     onPressed: vm.send.running ? null : _submit,
-                    child:
-                        Text(vm.send.running ? 'Sending...' : 'Send feedback'),
+                    child: Text(
+                      vm.send.running
+                          ? strings.text('Sending...')
+                          : strings.text('Send feedback'),
+                    ),
                   ),
                 ],
               );

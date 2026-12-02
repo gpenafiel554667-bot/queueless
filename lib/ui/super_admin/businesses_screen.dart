@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+import '../../core/app_strings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/empty_state.dart';
@@ -17,22 +19,34 @@ class BusinessesScreen extends StatelessWidget {
   const BusinessesScreen({super.key});
 
   Future<void> _edit(
-      BuildContext context, SuperAdminViewModel vm, Place p) async {
+    BuildContext context,
+    SuperAdminViewModel vm,
+    Place p,
+  ) async {
     final edit = await showDialog<PlaceEdit>(
-        context: context, builder: (_) => _EditPlaceDialog(place: p));
+      context: context,
+      builder: (_) => _EditPlaceDialog(place: p),
+    );
     if (edit == null || !context.mounted) return;
     await vm.editPlace.execute(edit);
     if (context.mounted) toastFailure(context, vm.editPlace.result);
   }
 
   Future<void> _toggle(
-      BuildContext context, SuperAdminViewModel vm, Place p) async {
+    BuildContext context,
+    SuperAdminViewModel vm,
+    Place p,
+  ) async {
+    final strings = AppStrings.of(context);
     if (!p.suspended) {
-      final ok = await confirmDialog(context,
-          title: 'Suspend ${p.name}?',
-          message:
-              'Customers cannot join and the owner cannot process the queue until you reactivate it. People already in line stay.',
-          action: 'Suspend');
+      final ok = await confirmDialog(
+        context,
+        title: strings.text('Suspend {place}?').replaceAll('{place}', p.name),
+        message: strings.text(
+          'Customers cannot join and the owner cannot process the queue until you reactivate it. People already in line stay.',
+        ),
+        action: strings.text('Suspend'),
+      );
       if (!ok || !context.mounted) return;
     }
     await vm.setSuspended.execute((p.id, !p.suspended));
@@ -43,24 +57,33 @@ class BusinessesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.watch<SuperAdminViewModel>();
     final auth = context.watch<AuthViewModel>();
+    final strings = AppStrings.of(context);
 
     Widget body;
     if (vm.loading) {
       body = const Center(child: CircularProgressIndicator());
     } else if (vm.error != null) {
-      body = EmptyState(title: 'Something went wrong', message: vm.error!);
+      body = EmptyState(
+        title: strings.text('Something went wrong'),
+        message: vm.error!,
+      );
     } else if (vm.places.isEmpty) {
-      body = Column(children: [
-        const Expanded(
-          child: EmptyState(
-              title: 'No businesses yet',
-              message: 'Add the first business and its owner account.'),
-        ),
-        FilledButton(
-          onPressed: () => context.read<AdminTabState>().go(1),
-          child: const Text('Add business'),
-        ),
-      ]);
+      body = Column(
+        children: [
+          Expanded(
+            child: EmptyState(
+              title: strings.text('No businesses yet'),
+              message: strings.text(
+                'Add the first business and its owner account.',
+              ),
+            ),
+          ),
+          FilledButton(
+            onPressed: () => context.read<AdminTabState>().go(1),
+            child: Text(strings.text('Add business')),
+          ),
+        ],
+      );
     } else {
       body = ListView.separated(
         itemCount: vm.places.length,
@@ -82,58 +105,89 @@ class BusinessesScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(children: [
-                        Expanded(
-                          child: Text(p.name,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              p.name,
                               style: const TextStyle(
-                                  fontSize: 17, fontWeight: FontWeight.w700)),
-                        ),
-                        const SizedBox(width: 8),
-                        if (p.suspended)
-                          const StatusTag('Suspended', AppColors.skippedBg,
-                              AppColors.skippedFg)
-                        else
-                          StatusTag(
-                            p.isOpen ? 'Open' : 'Closed',
-                            p.isOpen
-                                ? const Color(0xFFE0E8FF)
-                                : AppColors.doneBg,
-                            p.isOpen
-                                ? const Color(0xFF1B3FCC)
-                                : AppColors.doneFg,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
-                      ]),
+                          const SizedBox(width: 8),
+                          if (p.suspended)
+                            StatusTag(
+                              strings.text('Suspended'),
+                              AppColors.skippedBg,
+                              AppColors.skippedFg,
+                            )
+                          else
+                            StatusTag(
+                              strings.text(p.isOpen ? 'Open' : 'Closed'),
+                              p.isOpen
+                                  ? const Color(0xFFE0E8FF)
+                                  : AppColors.doneBg,
+                              p.isOpen
+                                  ? const Color(0xFF1B3FCC)
+                                  : AppColors.doneFg,
+                            ),
+                        ],
+                      ),
                       const SizedBox(height: 4),
-                      Text('${p.address} - ${p.type}',
-                          style: const TextStyle(color: AppColors.muted)),
+                      Text(
+                        '${p.address} - ${p.type}',
+                        style: const TextStyle(color: AppColors.muted),
+                      ),
                       const SizedBox(height: 8),
                       Text(
                         owners.isEmpty
-                            ? 'No owner account yet'
-                            : 'Owner: ${owners.map((o) => '${o.displayName} (${o.email})').join(', ')}',
+                            ? strings.text('No owner account yet')
+                            : strings
+                                  .text('Owner: {owners}')
+                                  .replaceAll(
+                                    '{owners}',
+                                    owners
+                                        .map(
+                                          (o) =>
+                                              '${o.displayName} (${o.email})',
+                                        )
+                                        .join(', '),
+                                  ),
                         style: const TextStyle(fontSize: 14),
                       ),
                     ],
                   ),
                 ),
                 PopupMenuButton<String>(
-                  tooltip: 'More',
+                  tooltip: strings.text('More'),
                   onSelected: (v) {
                     if (v == 'edit') _edit(context, vm, p);
                     if (v == 'photos') {
-                      Navigator.of(context).push(MaterialPageRoute(
-                          builder: (_) => PlacePhotosScreen(placeId: p.id)));
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => PlacePhotosScreen(placeId: p.id),
+                        ),
+                      );
                     }
                     if (v == 'suspend') _toggle(context, vm, p);
                   },
                   itemBuilder: (_) => [
-                    const PopupMenuItem(
-                        value: 'edit', child: Text('Edit details')),
-                    const PopupMenuItem(
-                        value: 'photos', child: Text('Manage photos')),
                     PopupMenuItem(
-                        value: 'suspend',
-                        child: Text(p.suspended ? 'Reactivate' : 'Suspend')),
+                      value: 'edit',
+                      child: Text(strings.text('Edit details')),
+                    ),
+                    PopupMenuItem(
+                      value: 'photos',
+                      child: Text(strings.text('Manage photos')),
+                    ),
+                    PopupMenuItem(
+                      value: 'suspend',
+                      child: Text(
+                        strings.text(p.suspended ? 'Reactivate' : 'Suspend'),
+                      ),
+                    ),
                   ],
                 ),
               ],
@@ -150,18 +204,24 @@ class BusinessesScreen extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(children: [
-                const Expanded(
-                  child: Text('Businesses',
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      strings.text('Businesses'),
                       style: TextStyle(
-                          fontSize: 26, fontWeight: FontWeight.w700)),
-                ),
-                IconButton(
-                  tooltip: 'Log out',
-                  onPressed: auth.signOut,
-                  icon: const Icon(Icons.logout),
-                ),
-              ]),
+                        fontSize: 26,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: strings.text('Log out'),
+                    onPressed: auth.signOut,
+                    icon: const Icon(Icons.logout),
+                  ),
+                ],
+              ),
               const SizedBox(height: 16),
               Expanded(child: body),
             ],
@@ -193,41 +253,48 @@ class _EditPlaceDialogState extends State<_EditPlaceDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-        scrollable: true,
-        title: const Text('Edit business'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppTextField(label: 'Business name', controller: _name),
-            const SizedBox(height: 16),
-            AppTextField(label: 'Address', controller: _address),
-            const SizedBox(height: 16),
-            const Text('Type of business',
-                style: TextStyle(color: AppColors.muted)),
-            const SizedBox(height: 8),
-            BusinessTypePicker(
-              value: _type,
-              onChanged: (t) => setState(() => _type = t),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text('Cancel')),
-          TextButton(
-            onPressed: () => Navigator.pop(
-                context,
-                PlaceEdit(
-                  placeId: widget.place.id,
-                  name: _name.text,
-                  address: _address.text,
-                  type: _type,
-                )),
-            child: const Text('Save'),
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    return AlertDialog(
+      scrollable: true,
+      title: Text(strings.text('Edit business')),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppTextField(label: strings.text('Business name'), controller: _name),
+          const SizedBox(height: 16),
+          AppTextField(label: strings.text('Address'), controller: _address),
+          const SizedBox(height: 16),
+          Text(
+            strings.text('Type of business'),
+            style: TextStyle(color: AppColors.muted),
+          ),
+          const SizedBox(height: 8),
+          BusinessTypePicker(
+            value: _type,
+            onChanged: (t) => setState(() => _type = t),
           ),
         ],
-      );
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(strings.text('Cancel')),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(
+            context,
+            PlaceEdit(
+              placeId: widget.place.id,
+              name: _name.text,
+              address: _address.text,
+              type: _type,
+            ),
+          ),
+          child: Text(strings.text('Save')),
+        ),
+      ],
+    );
+  }
 }
