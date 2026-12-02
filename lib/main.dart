@@ -20,6 +20,7 @@ import 'data/repositories/super_admin_repository.dart';
 import 'data/services/super_admin_service.dart';
 import 'core/widgets/offline_gate.dart';
 import 'data/repositories/account_repository.dart';
+import 'ui/profile/profile_view_model.dart';
 import 'data/repositories/connectivity_repository.dart';
 import 'data/services/account_service.dart';
 import 'data/services/connectivity_service.dart';
@@ -73,6 +74,9 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => UserTabState()),
         Provider<SuperAdminRepository>.value(value: superAdminRepo),
         Provider<AccountRepository>.value(value: accountRepo),
+        ChangeNotifierProvider(
+          create: (_) => ProfileViewModel(accountRepo, photoRepo),
+        ),
         ChangeNotifierProvider(
           create: (_) => ConnectivityViewModel(connectivityRepo),
         ),

@@ -9,7 +9,7 @@ class AuthService {
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
 
-  Stream<User?> authChanges() => _auth.authStateChanges();
+  Stream<User?> authChanges() => _auth.userChanges();
 
   Future<UserCredential> signIn(String email, String password) =>
       _auth.signInWithEmailAndPassword(email: email, password: password);

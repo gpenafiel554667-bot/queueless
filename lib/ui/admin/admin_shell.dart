@@ -10,8 +10,8 @@ import 'admin_tab_state.dart';
 import 'admin_view_model.dart';
 import 'manage_queue_screen.dart';
 import 'place_settings_screen.dart';
+import '../profile/profile_screen.dart';
 import '../auth/auth_view_model.dart';
-import '../shared/language_menu_button.dart';
 
 class AdminShell extends StatelessWidget {
   const AdminShell({super.key});
@@ -46,12 +46,10 @@ class _Shell extends StatelessWidget {
           AdminDashboardScreen(),
           ManageQueueScreen(),
           PlaceSettingsScreen(),
+          ProfileScreen(),
         ],
       ),
-      bottomNavigationBar: Row(
-        children: [
-          Expanded(
-            child: NavigationBar(
+      bottomNavigationBar: NavigationBar(
               backgroundColor: context.queueLessColors.surface,
               selectedIndex: tabs.index,
               onDestinationSelected: tabs.go,
@@ -69,17 +67,15 @@ class _Shell extends StatelessWidget {
                 NavigationDestination(
                   icon: Icon(Icons.settings_outlined),
                   selectedIcon: Icon(Icons.settings),
+                  label: strings.text('Place'),
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.person_outline),
+                  selectedIcon: Icon(Icons.person),
                   label: strings.text('Settings'),
                 ),
               ],
             ),
-          ),
-          const Padding(
-            padding: EdgeInsets.only(right: 8),
-            child: LanguageMenuButton(),
-          ),
-        ],
-      ),
     );
   }
 }

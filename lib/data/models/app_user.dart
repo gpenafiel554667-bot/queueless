@@ -8,11 +8,13 @@ class AppUser {
     required this.role,
     this.placeIds = const [],
     this.alertAhead = 2,
+    this.profilePhotoUrl,
   });
 
   final String uid, email, displayName;
   final UserRole role;
   final List<String> placeIds;
+  final String? profilePhotoUrl;
 
   /// Alert me when this many people (or fewer) are ahead of me.
   final int alertAhead;
@@ -31,5 +33,6 @@ class AppUser {
             .toList(),
         alertAhead:
             ((m['alertAhead'] ?? 2) as num).toInt().clamp(1, 3).toInt(),
+        profilePhotoUrl: m['profilePhotoUrl'] as String?,
       );
 }

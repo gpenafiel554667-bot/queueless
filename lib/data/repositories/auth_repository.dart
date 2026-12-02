@@ -19,6 +19,7 @@ class AuthRepository {
           email: u.email ?? '',
           displayName: u.displayName ?? '',
           role: UserRole.user,
+          profilePhotoUrl: u.photoURL,
         );
 
     ctrl = StreamController<AppUser?>(
@@ -34,8 +35,15 @@ class AuthRepository {
             await _service.ensureProfile(u.uid, u.displayName ?? '', u.email ?? '');
           } catch (_) {}
           profSub = _service.watchProfile(u.uid).listen(
-                (data) => ctrl.add(
-                    data != null ? AppUser.fromMap(u.uid, data) : fallback(u)),
+                (data) => ctrl.add(data != null
+                    ? AppUser.fromMap(u.uid, {
+                        ...data,
+                        'displayName': u.displayName?.trim().isNotEmpty == true
+                            ? u.displayName
+                            : data['displayName'],
+                        'profilePhotoUrl': u.photoURL,
+                      })
+                    : fallback(u)),
                 onError: (_) => ctrl.add(fallback(u)),
               );
         });

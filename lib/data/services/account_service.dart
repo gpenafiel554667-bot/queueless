@@ -21,6 +21,14 @@ class AccountService {
       .doc(uid)
       .set({'alertAhead': value}, SetOptions(merge: true));
 
+  Future<void> updateAuthProfile(String name, String? photoUrl) async {
+    final user = _auth.currentUser;
+    if (user == null) throw const AppException('Please log in again.');
+    await user.updateDisplayName(name);
+    await user.updatePhotoURL(photoUrl);
+    await user.reload();
+  }
+
   Future<void> sendPasswordReset(String email) =>
       _auth.sendPasswordResetEmail(email: email);
 

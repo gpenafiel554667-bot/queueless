@@ -7,6 +7,24 @@ class AccountRepository {
   AccountRepository(this._service);
   final AccountService _service;
 
+  Future<Result<void>> updateProfile(String name, String? photoUrl) async {
+    try {
+      await _service.updateAuthProfile(name, photoUrl);
+      return const Ok<void>(null);
+    } on AppException catch (e) {
+      return Failure<void>(e);
+    } on FirebaseAuthException catch (e) {
+      return Failure<void>(AppException(switch (e.code) {
+        'network-request-failed' => 'No internet connection.',
+        'requires-recent-login' => 'Please log in again, then try once more.',
+        _ => 'Could not update your profile. Try again.',
+      }));
+    } catch (_) {
+      return const Failure<void>(
+          AppException('Could not update your profile. Try again.'));
+    }
+  }
+
   Future<Result<void>> setAlertAhead(String uid, int value) async {
     try {
       await _service.setAlertAhead(uid, value);

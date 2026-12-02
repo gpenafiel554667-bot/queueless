@@ -16,7 +16,7 @@ enum AppLanguage {
   );
 }
 
-/// Short interface strings used by the customer navigation and profile.
+/// Interface strings used throughout customer and business screens.
 /// Bisaya entries are drafts and need review by a fluent speaker.
 class AppStrings {
   const AppStrings(this.language);
@@ -28,7 +28,23 @@ class AppStrings {
     'My Queue': 'Aking Pila',
     'Alerts': 'Mga Abiso',
     'Profile': 'Profile',
+    'Profile & Settings': 'Profile at Mga Setting',
     'Language': 'Wika',
+    'Place': 'Lugar',
+    'Nickname': 'Palayaw',
+    'This name appears on your profile.': 'Lalabas ang pangalang ito sa iyong profile.',
+    'Edit profile photo': 'Palitan ang larawan sa profile',
+    'Change profile photo': 'Pumili ng larawan sa profile',
+    'Remove profile photo': 'Alisin ang larawan sa profile',
+    'Remove profile photo?': 'Alisin ang larawan sa profile?',
+    'The photo will be removed from your profile. Its Cloudinary file will remain in your Cloudinary account.': 'Aalisin ang larawan sa iyong profile. Mananatili ang file nito sa iyong Cloudinary account.',
+    'Profile photo': 'Larawan sa profile',
+    'Profile updated.': 'Na-update ang profile.',
+    'Profile photo updated.': 'Na-update ang larawan sa profile.',
+    'Profile photo removed.': 'Inalis ang larawan sa profile.',
+    'Save nickname': 'I-save ang palayaw',
+    'Enter a nickname.': 'Maglagay ng palayaw.',
+    'Use 40 characters or fewer.': 'Gumamit ng 40 character o mas kaunti.',
     'Search places': 'Maghanap ng mga lugar',
     'Log out': 'Mag-log out',
     'Queue history': 'Kasaysayan ng pila',
@@ -376,7 +392,23 @@ class AppStrings {
     'My Queue': 'Akong Linya',
     'Alerts': 'Mga Pahibalo',
     'Profile': 'Akong Profile',
+    'Profile & Settings': 'Profile ug Mga Setting',
     'Language': 'Pinulongan',
+    'Place': 'Lugar',
+    'Nickname': 'Angga',
+    'This name appears on your profile.': 'Mogawas kining ngalan sa imong profile.',
+    'Edit profile photo': 'Usba ang litrato sa profile',
+    'Change profile photo': 'Pagpili og litrato sa profile',
+    'Remove profile photo': 'Tangtanga ang litrato sa profile',
+    'Remove profile photo?': 'Tangtangon ang litrato sa profile?',
+    'The photo will be removed from your profile. Its Cloudinary file will remain in your Cloudinary account.': 'Tangtangon ang litrato sa imong profile. Magpabilin ang file niini sa imong Cloudinary account.',
+    'Profile photo': 'Litrato sa profile',
+    'Profile updated.': 'Na-update ang profile.',
+    'Profile photo updated.': 'Na-update ang litrato sa profile.',
+    'Profile photo removed.': 'Natangtang ang litrato sa profile.',
+    'Save nickname': 'I-save ang angga',
+    'Enter a nickname.': 'Pagsulod og angga.',
+    'Use 40 characters or fewer.': 'Gamita ang 40 ka karakter o mas mubo.',
     'Search places': 'Pangitaa ang mga lugar',
     'Log out': 'Gawas',
     'Queue history': 'Kasaysayan sa linya',

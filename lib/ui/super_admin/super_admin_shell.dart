@@ -13,7 +13,7 @@ import 'reports_admin_screen.dart';
 import 'reports_admin_view_model.dart';
 import 'super_admin_view_model.dart';
 import 'terms_screen.dart';
-import '../shared/language_menu_button.dart';
+import '../profile/profile_screen.dart';
 
 class SuperAdminShell extends StatelessWidget {
   const SuperAdminShell({super.key});
@@ -51,12 +51,10 @@ class _Shell extends StatelessWidget {
           AddBusinessScreen(),
           ReportsAdminScreen(),
           TermsScreen(),
+          ProfileScreen(),
         ],
       ),
-      bottomNavigationBar: Row(
-        children: [
-          Expanded(
-            child: NavigationBar(
+      bottomNavigationBar: NavigationBar(
               backgroundColor: context.queueLessColors.surface,
               selectedIndex: tabs.index,
               onDestinationSelected: tabs.go,
@@ -81,15 +79,13 @@ class _Shell extends StatelessWidget {
                   selectedIcon: Icon(Icons.description),
                   label: strings.text('Terms'),
                 ),
+                NavigationDestination(
+                  icon: Icon(Icons.settings_outlined),
+                  selectedIcon: Icon(Icons.settings),
+                  label: strings.text('Settings'),
+                ),
               ],
             ),
-          ),
-          const Padding(
-            padding: EdgeInsets.only(right: 8),
-            child: LanguageMenuButton(),
-          ),
-        ],
-      ),
     );
   }
 }
