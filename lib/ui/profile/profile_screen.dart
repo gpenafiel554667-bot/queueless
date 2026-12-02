@@ -119,9 +119,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(strings.text('Remove profile photo?')),
-        content: Text(strings.text(
-          'The photo will be removed from your profile. Its Cloudinary file will remain in your Cloudinary account.',
-        )),
+        content: Text(
+          strings.text(
+            'The photo will be removed from your profile. Its Cloudinary file will remain in your Cloudinary account.',
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -168,7 +170,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               .join();
     final photoUrl = user?.profilePhotoUrl;
     final validPhoto = photoUrl != null && PhotoRules.isValidUrl(photoUrl);
-    final saving = profile.saveNickname.running ||
+    final saving =
+        profile.saveNickname.running ||
         profile.changePhoto.running ||
         profile.removePhoto.running;
 
@@ -181,7 +184,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               Text(
                 strings.text('Profile & Settings'),
-                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: 16),
               Expanded(
@@ -192,7 +198,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       decoration: BoxDecoration(
                         color: context.queueLessColors.surfaceRaised,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: context.queueLessColors.border),
+                        border: Border.all(
+                          color: context.queueLessColors.border,
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -201,22 +209,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             children: [
                               Semantics(
                                 label: strings.text('Profile photo'),
-                                child: CircleAvatar(
-                                  radius: 36,
-                                  backgroundColor:
-                                      context.queueLessColors.primarySoft,
-                                  child: validPhoto
-                                      ? ClipOval(
-                                          child: Image.network(
-                                            PhotoRules.optimize(photoUrl, width: 180),
-                                            width: 72,
-                                            height: 72,
-                                            fit: BoxFit.cover,
-                                            errorBuilder: (_, _, _) =>
-                                                _initials(initials),
-                                          ),
-                                        )
-                                      : _initials(initials),
+                                button: true,
+                                child: InkWell(
+                                  customBorder: const CircleBorder(),
+                                  onTap: user == null || saving
+                                      ? null
+                                      : () => _choosePhoto(user),
+                                  child: CircleAvatar(
+                                    radius: 36,
+                                    backgroundColor:
+                                        context.queueLessColors.primarySoft,
+                                    child: validPhoto
+                                        ? ClipOval(
+                                            child: Image.network(
+                                              PhotoRules.optimize(
+                                                photoUrl,
+                                                width: 180,
+                                              ),
+                                              width: 72,
+                                              height: 72,
+                                              fit: BoxFit.cover,
+                                              errorBuilder: (_, _, _) =>
+                                                  _initials(initials),
+                                            ),
+                                          )
+                                        : _initials(initials),
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 16),
@@ -365,13 +383,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _initials(String initials) => Text(
-        initials,
-        style: TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.w700,
-          color: context.queueLessColors.primaryDark,
-        ),
-      );
+    initials,
+    style: TextStyle(
+      fontSize: 22,
+      fontWeight: FontWeight.w700,
+      color: context.queueLessColors.primaryDark,
+    ),
+  );
 }
 
 class _MenuRow extends StatelessWidget {
