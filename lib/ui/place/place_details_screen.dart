@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/result.dart';
@@ -8,13 +9,12 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/ticket_card.dart';
 import '../../core/widgets/place_image.dart';
 import '../../core/widgets/motion.dart';
+import '../../data/models/place.dart';
 import '../../data/models/ticket.dart';
 import '../../data/repositories/place_repository.dart';
 import '../../data/repositories/queue_repository.dart';
 import 'join_confirmation_screen.dart';
 import 'place_details_view_model.dart';
-
-import 'package:flutter/services.dart';
 
 class PlaceDetailsScreen extends StatelessWidget {
   const PlaceDetailsScreen({super.key, required this.placeId});
@@ -40,170 +40,188 @@ class _View extends StatelessWidget {
     final vm = context.watch<PlaceDetailsViewModel>();
     final place = vm.place;
 
-    Widget body;
-
-    if (vm.loading) {
-      body = const Center(child: CircularProgressIndicator());
-    } else if (vm.error != null) {
-      body = EmptyState(title: 'Something went wrong', message: vm.error!);
-    } else if (place == null) {
-      body = const EmptyState(
-        title: 'Place not found',
-        message: 'This place may have been removed.',
-      );
-    } else {
-      body = Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-              children: [
-                _Gallery(type: place.type, photos: place.photoUrls),
-                const SizedBox(height: 16),
-                Text(
-                  place.name,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
+    final body = place == null
+        ? vm.loading
+              ? const Center(child: CircularProgressIndicator())
+              : vm.error != null
+              ? EmptyState(title: 'Something went wrong', message: vm.error!)
+              : const EmptyState(
+                  title: 'Place not found',
+                  message: 'This place may have been removed.',
+                )
+        : CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                pinned: true,
+                expandedHeight: 260,
+                backgroundColor: AppColors.ink,
+                foregroundColor: Colors.white,
+                surfaceTintColor: Colors.transparent,
+                flexibleSpace: FlexibleSpaceBar(
+                  background: _Gallery(
+                    type: place.type,
+                    photos: place.photoUrls,
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  '${place.address} - ${place.type}',
-                  style: const TextStyle(color: AppColors.muted),
-                ),
-                const SizedBox(height: 16),
-
-                if (!place.acceptingQueue || place.isFull) ...[
-                  HintLine(
-                    place.suspended
-                        ? 'This business is not taking customers right now.'
-                        : !place.isOpen
-                        ? 'This place is closed right now. You can join when it opens.'
-                        : 'The queue is full right now. Please try again later.',
-                  ),
-                  const SizedBox(height: 16),
-                ],
-
-                TicketCard(
-                  child: Column(
-                    children: [
-                      const Text(
-                        'Now serving',
-                        style: TextStyle(color: AppColors.muted),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    Text(place.name, style: AppText.heading),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${place.address} - ${place.type}',
+                      style: const TextStyle(color: AppColors.muted),
+                    ),
+                    const SizedBox(height: 20),
+                    if (!place.acceptingQueue || place.isFull) ...[
+                      HintLine(
+                        place.suspended
+                            ? 'This business is not taking customers right now.'
+                            : !place.isOpen
+                            ? 'This place is closed right now. You can join when it opens.'
+                            : 'The queue is full right now. Please try again later.',
                       ),
-                      const SizedBox(height: 8),
-                      QueueNumber(place.nowServing),
+                      const SizedBox(height: 16),
                     ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                Row(
-                  children: [
-                    Expanded(child: _Stat('Waiting', '${place.waitingCount}')),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _Stat(
-                        'Est. wait',
-                        '~${place.estimatedMinutes} min',
+                    TicketCard(
+                      child: Column(
+                        children: [
+                          const Text(
+                            'Now serving',
+                            style: TextStyle(color: AppColors.muted),
+                          ),
+                          const SizedBox(height: 8),
+                          QueueNumber(place.nowServing),
+                        ],
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-
-                if (place.priorityEnabled)
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    value: vm.priority,
-                    onChanged: (v) => vm.setPriority(v ?? false),
-                    title: const Text(
-                      'Priority: Senior / PWD / Pregnant',
-                      style: TextStyle(fontSize: 14),
-                    ),
-                  ),
-
-                const Text(
-                  'We only keep your name and queue records (RA 10173).',
-                  style: TextStyle(color: AppColors.muted, fontSize: 13),
-                ),
-              ],
-            ),
-          ),
-
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-            child: ListenableBuilder(
-              listenable: vm.join,
-              builder: (context, _) {
-                final r = vm.join.result;
-
-                final canJoin =
-                    place.acceptingQueue && !place.isFull && !vm.join.running;
-
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (r is Failure<Ticket>)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Text(
-                          r.error.toString(),
-                          style: const TextStyle(
-                            color: AppColors.skippedFg,
-                            fontWeight: FontWeight.w600,
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _Stat('Waiting', '${place.waitingCount}'),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _Stat(
+                            'Est. wait',
+                            '~${place.estimatedMinutes} min',
                           ),
                         ),
-                      ),
-
-                    FilledButton(
-                      onPressed: canJoin
-                          ? () async {
-                              final nav = Navigator.of(context);
-                              HapticFeedback.mediumImpact();
-                              await vm.join.execute();
-
-                              final res = vm.join.result;
-
-                              if (res is Ok<Ticket>) {
-                                nav.pushReplacement(
-                                  MaterialPageRoute(
-                                    builder: (_) => JoinConfirmationScreen(
-                                      ticket: res.value,
-                                    ),
-                                  ),
-                                );
-                              }
-                            }
-                          : null,
-                      child: Text(
-                        !place.acceptingQueue
-                            ? 'Closed'
-                            : place.isFull
-                            ? 'Queue full'
-                            : (vm.join.running ? 'Joining...' : 'Join Queue'),
-                      ),
+                      ],
                     ),
-                  ],
-                );
-              },
-            ),
-          ),
-        ],
-      );
-    }
+                    const SizedBox(height: 8),
+                    if (place.priorityEnabled)
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        controlAffinity: ListTileControlAffinity.leading,
+                        value: vm.priority,
+                        onChanged: (v) => vm.setPriority(v ?? false),
+                        title: const Text(
+                          'Priority: Senior / PWD / Pregnant',
+                          style: TextStyle(fontSize: 14),
+                        ),
+                      ),
+                    const Text(
+                      'We only keep your name and queue records (RA 10173).',
+                      style: TextStyle(color: AppColors.muted, fontSize: 13),
+                    ),
+                  ]),
+                ),
+              ),
+            ],
+          );
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.bg,
-        surfaceTintColor: Colors.transparent,
-      ),
+      appBar: place == null
+          ? AppBar(
+              backgroundColor: AppColors.bg,
+              surfaceTintColor: Colors.transparent,
+            )
+          : null,
       body: SafeArea(child: body),
+      bottomNavigationBar: place == null
+          ? null
+          : _JoinAction(place: place, vm: vm),
     );
   }
+}
+
+class _JoinAction extends StatelessWidget {
+  const _JoinAction({required this.place, required this.vm});
+
+  final PlaceDetailsViewModel vm;
+  final Place place;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    child: Material(
+      color: AppColors.bg,
+      elevation: 8,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 12, 24, 8),
+        child: ListenableBuilder(
+          listenable: vm.join,
+          builder: (context, _) {
+            final result = vm.join.result;
+            final canJoin =
+                place.acceptingQueue && !place.isFull && !vm.join.running;
+
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (result is Failure<Ticket>) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      result.error.toString(),
+                      style: const TextStyle(
+                        color: AppColors.skippedFg,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+                FilledButton(
+                  onPressed: canJoin
+                      ? () async {
+                          final nav = Navigator.of(context);
+                          HapticFeedback.mediumImpact();
+                          await vm.join.execute();
+
+                          final joinResult = vm.join.result;
+                          if (joinResult is Ok<Ticket>) {
+                            nav.pushReplacement(
+                              MaterialPageRoute(
+                                builder: (_) => JoinConfirmationScreen(
+                                  ticket: joinResult.value,
+                                ),
+                              ),
+                            );
+                          }
+                        }
+                      : null,
+                  child: Text(
+                    !place.acceptingQueue
+                        ? 'Closed'
+                        : place.isFull
+                        ? 'Queue full'
+                        : vm.join.running
+                        ? 'Joining...'
+                        : 'Join Queue',
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    ),
+  );
 }
 
 class _Stat extends StatelessWidget {
@@ -311,76 +329,71 @@ class _GalleryState extends State<_Gallery> {
   }
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(20),
-    child: SizedBox(
-      height: 160,
-      child: Stack(
-        children: [
-          PageView.builder(
-            controller: _ctrl,
-            itemCount: _count,
-            onPageChanged: (i) => setState(() => _i = i),
-            itemBuilder: (_, i) => _hasPhotos
-                ? PlaceImage(
-                    widget.photos[i],
-                    width: 900,
-                    label: 'Photo ${i + 1} of $_count',
-                  )
-                : Container(
-                    color: _colors[i],
-                    child: Center(
-                      child: Icon(_icon, size: 56, color: Colors.white54),
-                    ),
-                  ),
-          ),
-
-          Positioned(
-            right: 12,
-            top: 12,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColors.ink,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                '${_i + 1}/$_count',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      PageView.builder(
+        controller: _ctrl,
+        itemCount: _count,
+        onPageChanged: (i) => setState(() => _i = i),
+        itemBuilder: (_, i) => _hasPhotos
+            ? PlaceImage(
+                widget.photos[i],
+                width: 900,
+                label: 'Photo ${i + 1} of $_count',
+              )
+            : Container(
+                color: _colors[i],
+                child: Center(
+                  child: Icon(_icon, size: 56, color: Colors.white54),
                 ),
               ),
-            ),
-          ),
-
-          Positioned(
-            bottom: 10,
-            left: 0,
-            right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                for (var i = 0; i < _count; i++)
-                  AnimatedContainer(
-                    duration: motionDuration(
-                      context,
-                      const Duration(milliseconds: 200),
-                    ),
-                    width: i == _i ? 18 : 6,
-                    height: 6,
-                    margin: const EdgeInsets.symmetric(horizontal: 3),
-                    decoration: BoxDecoration(
-                      color: i == _i ? Colors.white : Colors.white54,
-                      borderRadius: BorderRadius.circular(9),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
       ),
-    ),
+
+      Positioned(
+        right: 12,
+        top: 12,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: AppColors.ink,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            '${_i + 1}/$_count',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ),
+
+      Positioned(
+        bottom: 10,
+        left: 0,
+        right: 0,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < _count; i++)
+              AnimatedContainer(
+                duration: motionDuration(
+                  context,
+                  const Duration(milliseconds: 200),
+                ),
+                width: i == _i ? 18 : 6,
+                height: 6,
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                decoration: BoxDecoration(
+                  color: i == _i ? Colors.white : Colors.white54,
+                  borderRadius: BorderRadius.circular(9),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ],
   );
 }
