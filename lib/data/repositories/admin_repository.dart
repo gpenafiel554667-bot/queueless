@@ -19,8 +19,11 @@ class AdminRepository {
     } on AppException catch (e) {
       return Failure<void>(e);
     } catch (_) {
-      return const Failure<void>(AppException(
-          'Something went wrong. Check your internet and try again.'));
+      return const Failure<void>(
+        AppException(
+          'Something went wrong. Check your internet and try again.',
+        ),
+      );
     }
   }
 
@@ -28,17 +31,25 @@ class AdminRepository {
       _guard(() => _service.callTicket(placeId, ticketId));
 
   Future<Result<void>> close(
-          String placeId, String ticketId, TicketStatus status) =>
-      _guard(() => _service.closeTicket(placeId, ticketId, status.name));
+    String placeId,
+    String ticketId,
+    TicketStatus status,
+  ) => _guard(() => _service.closeTicket(placeId, ticketId, status.name));
 
   Future<Result<void>> setOpen(String placeId, bool open) =>
       _guard(() => _service.setOpen(placeId, open));
 
-  Future<Result<void>> saveSettings(String placeId, PlaceSettings s) =>
-      _guard(() => _service.updateSettings(placeId,
-          serviceMinutes: s.serviceMinutes,
-          maxQueue: s.maxQueue,
-          priorityEnabled: s.priorityEnabled));
+  Future<Result<void>> saveSettings(String placeId, PlaceSettings s) => _guard(
+    () => _service.updateSettings(
+      placeId,
+      serviceMinutes: s.serviceMinutes,
+      maxQueue: s.maxQueue,
+      priorityEnabled: s.priorityEnabled,
+    ),
+  );
+
+  Future<Result<void>> savePhotos(String placeId, List<String> urls) =>
+      _guard(() => _service.setPhotos(placeId, urls));
 
   Future<Result<void>> closeDay(String placeId) =>
       _guard(() => _service.closeDay(placeId));

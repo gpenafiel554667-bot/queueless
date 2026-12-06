@@ -1,13 +1,15 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+
 import '../../core/app_exception.dart';
+import '../../domain/photo_rules.dart';
 import '../../domain/queue_rules.dart';
 import '../models/place.dart';
 
 class AdminService {
   AdminService({FirebaseFirestore? db, FirebaseAuth? auth})
-      : _db = db ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+    : _db = db ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance;
 
   final FirebaseFirestore _db;
   final FirebaseAuth _auth;
@@ -30,8 +32,9 @@ class AdminService {
       .map((s) => s.docs.map((d) => _ticketMap(d.id, d.data())).toList());
 
   void _checkManager(Map<String, dynamic>? u, String placeId) {
-    final places =
-        ((u?['placeIds'] ?? const []) as List).map((e) => e.toString());
+    final places = ((u?['placeIds'] ?? const []) as List).map(
+      (e) => e.toString(),
+    );
     if (u?['role'] != 'admin' || !places.contains(placeId)) {
       throw const AppException('You can only manage your own business.');
     }
@@ -48,7 +51,8 @@ class AdminService {
   void _notSuspended(Map<String, dynamic> place) {
     if (place['suspended'] == true) {
       throw const AppException(
-          'This business is suspended. Contact the QueueLess developer.');
+        'This business is suspended. Contact the QueueLess developer.',
+      );
     }
   }
 
@@ -87,7 +91,9 @@ class AdminService {
       final place = placeSnap.data();
       final t = ticketSnap.data();
 
-      if (place == null) throw const AppException('This place no longer exists.');
+      if (place == null) {
+        throw const AppException('This place no longer exists.');
+      }
       _notSuspended(place);
       if (t == null || t['placeId'] != placeId) {
         throw const AppException('This ticket no longer exists.');
@@ -117,15 +123,17 @@ class AdminService {
         'nowServing': t['ticketNo'],
         'currentTicketId': ticketId,
         'waitingCount': FieldValue.increment(-1),
-        ..._stats(place,
-            wait: waited ?? 0, waitN: waited == null ? 0 : 1),
+        ..._stats(place, wait: waited ?? 0, waitN: waited == null ? 0 : 1),
       });
     });
   }
 
   /// status is one of: done, skipped, removed.
   Future<void> closeTicket(
-      String placeId, String ticketId, String status) async {
+    String placeId,
+    String ticketId,
+    String status,
+  ) async {
     final placeRef = _db.collection('places').doc(placeId);
     final ticketRef = _db.collection('queues').doc(ticketId);
 
@@ -165,10 +173,14 @@ class AdminService {
           final minutes = calledAt is Timestamp
               ? QueueRules.minutesBetween(calledAt.toDate(), DateTime.now())
               : null;
-          updates.addAll(_stats(place,
+          updates.addAll(
+            _stats(
+              place,
               served: 1,
               service: minutes ?? 0,
-              serviceN: minutes == null ? 0 : 1));
+              serviceN: minutes == null ? 0 : 1,
+            ),
+          );
         } else if (status == 'skipped') {
           updates.addAll(_stats(place, skipped: 1));
         }
@@ -187,12 +199,16 @@ class AdminService {
     });
   }
 
-  Future<void> updateSettings(String placeId,
-      {required int serviceMinutes,
-      required int maxQueue,
-      required bool priorityEnabled}) async {
+  Future<void> updateSettings(
+    String placeId, {
+    required int serviceMinutes,
+    required int maxQueue,
+    required bool priorityEnabled,
+  }) async {
     final problem = QueueRules.validateSettings(
-        serviceMinutes: serviceMinutes, maxQueue: maxQueue);
+      serviceMinutes: serviceMinutes,
+      maxQueue: maxQueue,
+    );
     if (problem != null) throw AppException(problem);
 
     final placeRef = _db.collection('places').doc(placeId);
@@ -205,6 +221,25 @@ class AdminService {
         'maxQueue': maxQueue,
         'priorityEnabled': priorityEnabled,
       });
+    });
+  }
+
+  /// Updates only the assigned owner's place photos.
+  Future<void> setPhotos(String placeId, List<String> urls) async {
+    if (urls.length > PhotoRules.maxPhotos ||
+        urls.any((url) => !PhotoRules.isValidUrl(url))) {
+      throw const AppException('Use up to four secure Cloudinary photo URLs.');
+    }
+
+    final placeRef = _db.collection('places').doc(placeId);
+    await _db.runTransaction((tx) async {
+      await _requireManager(tx, placeId);
+      final place = (await tx.get(placeRef)).data();
+      if (place == null) {
+        throw const AppException('This place no longer exists.');
+      }
+      _notSuspended(place);
+      tx.update(placeRef, {'photoUrls': urls});
     });
   }
 

@@ -1,30 +1,32 @@
 import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:queueless/core/app_exception.dart';
 import 'package:queueless/core/result.dart';
-import 'package:queueless/data/models/app_user.dart';
-import 'package:queueless/data/models/business.dart';
 import 'package:queueless/data/models/place.dart';
 import 'package:queueless/data/repositories/photo_repository.dart';
 import 'package:queueless/data/repositories/place_repository.dart';
-import 'package:queueless/data/repositories/super_admin_repository.dart';
-import 'package:queueless/ui/super_admin/place_photos_view_model.dart';
+import 'package:queueless/ui/shared/place_photos_view_model.dart';
 
-const u1 = 'https://res.cloudinary.com/demo/image/upload/v1/queueless/places/a.jpg';
-const u2 = 'https://res.cloudinary.com/demo/image/upload/v1/queueless/places/b.jpg';
-const u3 = 'https://res.cloudinary.com/demo/image/upload/v1/queueless/places/c.jpg';
-const u4 = 'https://res.cloudinary.com/demo/image/upload/v1/queueless/places/d.jpg';
+const u1 =
+    'https://res.cloudinary.com/demo/image/upload/v1/queueless/places/a.jpg';
+const u2 =
+    'https://res.cloudinary.com/demo/image/upload/v1/queueless/places/b.jpg';
+const u3 =
+    'https://res.cloudinary.com/demo/image/upload/v1/queueless/places/c.jpg';
+const u4 =
+    'https://res.cloudinary.com/demo/image/upload/v1/queueless/places/d.jpg';
 
 Place makePlace(List<String> photos) => Place(
-      id: 'p1',
-      name: 'Test Place',
-      address: 'Davao City',
-      type: 'Barbershop',
-      isOpen: true,
-      nowServing: '-',
-      waitingCount: 0,
-      photoUrls: photos,
-    );
+  id: 'p1',
+  name: 'Test Place',
+  address: 'Davao City',
+  type: 'Barbershop',
+  isOpen: true,
+  nowServing: '-',
+  waitingCount: 0,
+  photoUrls: photos,
+);
 
 class FakePhotoRepository implements PhotoRepository {
   Result<String?> next = const Ok<String?>(null);
@@ -37,29 +39,10 @@ class FakePhotoRepository implements PhotoRepository {
   }
 }
 
-class FakeAdminRepository implements SuperAdminRepository {
+class FakePhotoSaver {
   List<String>? saved;
 
-  @override
-  Stream<List<AppUser>> watchAdmins() => const Stream.empty();
-
-  @override
-  Future<Result<BusinessCreated>> createBusiness(NewBusiness b) =>
-      throw UnimplementedError();
-
-  @override
-  Future<Result<void>> addPlace(NewPlaceForOwner p) =>
-      throw UnimplementedError();
-
-  @override
-  Future<Result<void>> editPlace(PlaceEdit e) => throw UnimplementedError();
-
-  @override
-  Future<Result<void>> setSuspended(String placeId, bool suspended) =>
-      throw UnimplementedError();
-
-  @override
-  Future<Result<void>> setPhotos(String placeId, List<String> urls) async {
+  Future<Result<void>> call(String placeId, List<String> urls) async {
     saved = urls;
     return const Ok<void>(null);
   }
@@ -82,16 +65,20 @@ Future<void> settle() => Future<void>.delayed(Duration.zero);
 
 void main() {
   late FakePhotoRepository photos;
-  late FakeAdminRepository admin;
+  late FakePhotoSaver admin;
   late FakePlaceRepository places;
   late PlacePhotosViewModel vm;
 
   setUp(() {
     photos = FakePhotoRepository();
-    admin = FakeAdminRepository();
+    admin = FakePhotoSaver();
     places = FakePlaceRepository();
     vm = PlacePhotosViewModel(
-        placeId: 'p1', photos: photos, admin: admin, places: places);
+      placeId: 'p1',
+      photos: photos,
+      savePhotos: admin.call,
+      places: places,
+    );
   });
 
   tearDown(() => vm.dispose());

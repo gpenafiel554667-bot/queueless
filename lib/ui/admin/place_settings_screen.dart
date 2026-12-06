@@ -10,6 +10,7 @@ import '../../domain/queue_rules.dart';
 import 'admin_helpers.dart';
 import 'admin_view_model.dart';
 import 'place_selector.dart';
+import '../shared/place_photos_screen.dart';
 
 class PlaceSettingsScreen extends StatelessWidget {
   const PlaceSettingsScreen({super.key});
@@ -132,6 +133,31 @@ class PlaceSettingsScreen extends StatelessWidget {
                         key: ValueKey(place.id),
                         place: place,
                         vm: vm,
+                      ),
+                      const SizedBox(height: 16),
+                      Card(
+                        color: context.queueLessColors.surfaceRaised,
+                        child: ListTile(
+                          leading: const Icon(Icons.photo_library_outlined),
+                          title: Text(strings.text('Manage place photos')),
+                          subtitle: Text(
+                            strings.text(
+                              'Add up to four Cloudinary photos for your listing.',
+                            ),
+                          ),
+                          trailing: const Icon(Icons.chevron_right),
+                          enabled: !vm.suspended,
+                          onTap: vm.suspended
+                              ? null
+                              : () => Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => PlacePhotosScreen(
+                                      placeId: place.id,
+                                      ownerMode: true,
+                                    ),
+                                  ),
+                                ),
+                        ),
                       ),
                       const SizedBox(height: 16),
                       ListenableBuilder(

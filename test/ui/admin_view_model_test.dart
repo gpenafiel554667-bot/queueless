@@ -73,6 +73,10 @@ class FakeAdminRepository implements AdminRepository {
       const Ok<void>(null);
 
   @override
+  Future<Result<void>> savePhotos(String placeId, List<String> urls) async =>
+      const Ok<void>(null);
+
+  @override
   Future<Result<void>> closeDay(String placeId) async => const Ok<void>(null);
 }
 

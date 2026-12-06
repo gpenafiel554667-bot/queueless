@@ -13,7 +13,7 @@ import '../admin/admin_tab_state.dart';
 import '../auth/auth_view_model.dart';
 import 'super_admin_view_model.dart';
 import 'business_type_picker.dart';
-import 'place_photos_screen.dart';
+import '../shared/place_photos_screen.dart';
 
 class BusinessesScreen extends StatelessWidget {
   const BusinessesScreen({super.key});

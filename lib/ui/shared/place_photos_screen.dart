@@ -9,21 +9,29 @@ import '../../core/widgets/empty_state.dart';
 import '../../core/widgets/place_image.dart';
 import '../../data/repositories/photo_repository.dart';
 import '../../data/repositories/place_repository.dart';
+import '../../data/repositories/admin_repository.dart';
 import '../../data/repositories/super_admin_repository.dart';
 import '../../domain/photo_rules.dart';
 import '../admin/admin_helpers.dart';
 import 'place_photos_view_model.dart';
 
 class PlacePhotosScreen extends StatelessWidget {
-  const PlacePhotosScreen({super.key, required this.placeId});
+  const PlacePhotosScreen({
+    super.key,
+    required this.placeId,
+    this.ownerMode = false,
+  });
   final String placeId;
+  final bool ownerMode;
 
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
     create: (c) => PlacePhotosViewModel(
       placeId: placeId,
       photos: c.read<PhotoRepository>(),
-      admin: c.read<SuperAdminRepository>(),
+      savePhotos: (id, urls) => ownerMode
+          ? c.read<AdminRepository>().savePhotos(id, urls)
+          : c.read<SuperAdminRepository>().setPhotos(id, urls),
       places: c.read<PlaceRepository>(),
     ),
     child: const _View(),
