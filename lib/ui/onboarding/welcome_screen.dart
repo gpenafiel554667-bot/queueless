@@ -7,6 +7,7 @@ import '../../core/widgets/app_buttons.dart';
 import '../../core/widgets/app_logo.dart';
 import '../../core/widgets/motion.dart';
 import '../auth/sign_up_screen.dart';
+import '../auth/guest_access_button.dart';
 import '../shared/language_menu_button.dart';
 import 'onboarding_view_model.dart';
 
@@ -85,7 +86,9 @@ class WelcomeScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              PrimaryButton(
+              GuestAccessButton(primary: true, beforeStart: vm.finish),
+              const SizedBox(height: 8),
+              SecondaryButton(
                 label: AppStrings.of(context).text('Create account'),
                 onPressed: () async {
                   final nav = Navigator.of(context);

@@ -3,11 +3,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 class AuthService {
   AuthService({FirebaseAuth? auth, FirebaseFirestore? db})
-      : _auth = auth ?? FirebaseAuth.instance,
-        _db = db ?? FirebaseFirestore.instance;
+    : _auth = auth ?? FirebaseAuth.instance,
+      _db = db ?? FirebaseFirestore.instance;
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _db;
+
+  bool get currentUserIsAnonymous => _auth.currentUser?.isAnonymous == true;
 
   Stream<User?> authChanges() => _auth.userChanges();
 
@@ -15,19 +17,38 @@ class AuthService {
       _auth.signInWithEmailAndPassword(email: email, password: password);
 
   Future<UserCredential> signUp(String email, String password) =>
-      _auth.createUserWithEmailAndPassword(email: email, password: password);
+      currentUserIsAnonymous
+      ? _auth.currentUser!.linkWithCredential(
+          EmailAuthProvider.credential(email: email, password: password),
+        )
+      : _auth.createUserWithEmailAndPassword(email: email, password: password);
 
-  Future<void> setAuthName(String name) async =>
-      _auth.currentUser?.updateDisplayName(name);
+  Future<UserCredential> signInAnonymously() => _auth.signInAnonymously();
 
-  Future<void> createProfile(String uid, String name, String email) =>
+  Future<void> createGuestProfile(String uid) =>
       _db.collection('users').doc(uid).set({
-        'displayName': name,
-        'email': email,
+        'displayName': '',
+        'email': '',
         'role': 'user',
         'consentAt': FieldValue.serverTimestamp(),
         'createdAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
+
+  Future<void> setAuthName(String name) async =>
+      _auth.currentUser?.updateDisplayName(name);
+
+  Future<void> createProfile(
+    String uid,
+    String name,
+    String email, {
+    bool preserveCreatedAt = false,
+  }) => _db.collection('users').doc(uid).set({
+    'displayName': name,
+    'email': email,
+    'role': 'user',
+    'consentAt': FieldValue.serverTimestamp(),
+    if (!preserveCreatedAt) 'createdAt': FieldValue.serverTimestamp(),
+  }, SetOptions(merge: true));
 
   Future<void> ensureProfile(String uid, String name, String email) {
     final ref = _db.collection('users').doc(uid);

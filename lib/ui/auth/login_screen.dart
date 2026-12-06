@@ -12,6 +12,7 @@ import '../../core/widgets/motion.dart';
 import '../shared/language_menu_button.dart';
 import 'auth_view_model.dart';
 import 'forgot_password_screen.dart';
+import 'guest_access_button.dart';
 import 'sign_up_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -165,6 +166,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                         ),
+                        const SizedBox(height: 12),
+                        const GuestAccessButton(),
                         const SizedBox(height: 24),
                         HintLine(
                           strings

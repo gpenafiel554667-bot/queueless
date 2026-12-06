@@ -68,6 +68,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   Widget build(BuildContext context) {
     final vm = context.read<AuthViewModel>();
     final strings = AppStrings.of(context);
+    final isLinkingGuest = vm.user?.isAnonymous == true;
     return Scaffold(
       appBar: AppBar(actions: const [LanguageMenuButton()]),
       body: SafeArea(
@@ -99,7 +100,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               ),
                               SizedBox(height: 8),
                               Text(
-                                strings.text('It takes less than a minute.'),
+                                strings.text(
+                                  isLinkingGuest
+                                      ? 'Your current queue will stay with this account.'
+                                      : 'It takes less than a minute.',
+                                ),
                                 textAlign: TextAlign.center,
                                 style: AppText.subtitle,
                               ),

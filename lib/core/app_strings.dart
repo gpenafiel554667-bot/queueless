@@ -24,6 +24,21 @@ class AppStrings {
   final AppLanguage language;
 
   static const _filipino = <String, String>{
+    'Continue as guest': 'Magpatuloy bilang bisita',
+    'Your current queue will stay with this account.':
+        'Mananatili sa account na ito ang kasalukuyan mong pila.',
+    'Starting guest session...': 'Sinisimulan ang guest session…',
+    'Agree and continue as guest': 'Sumang-ayon at magpatuloy bilang bisita',
+    'Guest access uses a temporary ID. Your active ticket stays on this device until you create an account. Clearing app data can remove access to it.': 'Gumagamit ang guest access ng pansamantalang ID. Nasa device na ito ang aktibong ticket mo hanggang gumawa ka ng account. Maaaring mawala ito kapag binura ang data ng app.',
+    'Guest access': 'Guest access',
+    'Link an email and password to keep access to this profile.': 'Mag-link ng email at password para patuloy mong magamit ang profile na ito.',
+    'Log in to an existing account': 'Mag-log in sa kasalukuyang account',
+    'Guest queue history will not transfer.':
+        'Hindi maililipat ang kasaysayan ng guest queue.',
+    'Finish your guest queue before switching accounts.':
+        'Tapusin muna ang guest queue bago magpalit ng account.',
+    'Switch accounts?': 'Magpalit ng account?',
+    'Your guest queue history will stay on this guest profile and will not transfer.': 'Mananatili sa guest profile na ito ang kasaysayan ng pila at hindi ito maililipat.',
     'Home': 'Tahanan',
     'My Queue': 'Aking Pila',
     'Alerts': 'Mga Abiso',
@@ -32,7 +47,8 @@ class AppStrings {
     'Language': 'Wika',
     'Place': 'Lugar',
     'Nickname': 'Palayaw',
-    'This name appears on your profile.': 'Lalabas ang pangalang ito sa iyong profile.',
+    'This name appears on your profile.':
+        'Lalabas ang pangalang ito sa iyong profile.',
     'Edit profile photo': 'Palitan ang larawan sa profile',
     'Change profile photo': 'Pumili ng larawan sa profile',
     'Remove profile photo': 'Alisin ang larawan sa profile',
@@ -388,6 +404,21 @@ class AppStrings {
   };
 
   static const _bisaya = <String, String>{
+    'Continue as guest': 'Padayon isip bisita',
+    'Your current queue will stay with this account.':
+        'Magpabilin sa kini nga account ang imong kasamtangang linya.',
+    'Starting guest session...': 'Gisugdan ang guest session…',
+    'Agree and continue as guest': 'Uyon ug padayon isip bisita',
+    'Guest access uses a temporary ID. Your active ticket stays on this device until you create an account. Clearing app data can remove access to it.': 'Ang guest access mogamit og temporaryong ID. Magpabilin sa kini nga device ang imong aktibong ticket hangtod maghimo ka og account. Mahimong mawala ang access kon papason ang data sa app.',
+    'Guest access': 'Guest access',
+    'Link an email and password to keep access to this profile.': 'I-link ang email ug password aron magamit gihapon nimo kini nga profile.',
+    'Log in to an existing account': 'Sulod sa kasamtangang account',
+    'Guest queue history will not transfer.':
+        'Dili mabalhin ang kasaysayan sa guest queue.',
+    'Finish your guest queue before switching accounts.':
+        'Humanon una ang imong guest queue sa dili pa mag-ilis og account.',
+    'Switch accounts?': 'Mag-ilis og account?',
+    'Your guest queue history will stay on this guest profile and will not transfer.': 'Magpabilin sa guest profile ang kasaysayan sa imong linya ug dili kini mabalhin.',
     'Home': 'Balay',
     'My Queue': 'Akong Linya',
     'Alerts': 'Mga Pahibalo',
@@ -396,7 +427,8 @@ class AppStrings {
     'Language': 'Pinulongan',
     'Place': 'Lugar',
     'Nickname': 'Angga',
-    'This name appears on your profile.': 'Mogawas kining ngalan sa imong profile.',
+    'This name appears on your profile.':
+        'Mogawas kining ngalan sa imong profile.',
     'Edit profile photo': 'Usba ang litrato sa profile',
     'Change profile photo': 'Pagpili og litrato sa profile',
     'Remove profile photo': 'Tangtanga ang litrato sa profile',

@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
+
 import '../../core/app_exception.dart';
 import '../../core/result.dart';
 import '../models/app_user.dart';
@@ -15,12 +17,13 @@ class AuthRepository {
     StreamSubscription<Map<String, dynamic>?>? profSub;
 
     AppUser fallback(User u) => AppUser(
-          uid: u.uid,
-          email: u.email ?? '',
-          displayName: u.displayName ?? '',
-          role: UserRole.user,
-          profilePhotoUrl: u.photoURL,
-        );
+      uid: u.uid,
+      email: u.email ?? '',
+      displayName: u.displayName ?? '',
+      role: UserRole.user,
+      profilePhotoUrl: u.photoURL,
+      isAnonymous: u.isAnonymous,
+    );
 
     ctrl = StreamController<AppUser?>(
       onListen: () {
@@ -32,18 +35,28 @@ class AuthRepository {
             return;
           }
           try {
-            await _service.ensureProfile(u.uid, u.displayName ?? '', u.email ?? '');
+            await _service.ensureProfile(
+              u.uid,
+              u.displayName ?? '',
+              u.email ?? '',
+            );
           } catch (_) {}
-          profSub = _service.watchProfile(u.uid).listen(
-                (data) => ctrl.add(data != null
-                    ? AppUser.fromMap(u.uid, {
-                        ...data,
-                        'displayName': u.displayName?.trim().isNotEmpty == true
-                            ? u.displayName
-                            : data['displayName'],
-                        'profilePhotoUrl': u.photoURL,
-                      })
-                    : fallback(u)),
+          profSub = _service
+              .watchProfile(u.uid)
+              .listen(
+                (data) => ctrl.add(
+                  data != null
+                      ? AppUser.fromMap(u.uid, {
+                          ...data,
+                          'displayName':
+                              u.displayName?.trim().isNotEmpty == true
+                              ? u.displayName
+                              : data['displayName'],
+                          'profilePhotoUrl': u.photoURL,
+                          'isAnonymous': u.isAnonymous,
+                        })
+                      : fallback(u),
+                ),
                 onError: (_) => ctrl.add(fallback(u)),
               );
         });
@@ -63,34 +76,80 @@ class AuthRepository {
     } on FirebaseAuthException catch (e) {
       return Failure<void>(AppException(_message(e.code)));
     } catch (_) {
-      return const Failure<void>(AppException('Something went wrong. Try again.'));
+      return const Failure<void>(
+        AppException('Something went wrong. Try again.'),
+      );
     }
   }
 
-  Future<Result<void>> signUp(String name, String email, String password) async {
+  Future<Result<void>> signInAnonymously() async {
     try {
+      final credential = await _service.signInAnonymously();
+      await _service.createGuestProfile(credential.user!.uid);
+      return const Ok<void>(null);
+    } on FirebaseAuthException catch (e) {
+      await _rollbackAnonymousSignIn();
+      return Failure<void>(AppException(_anonymousMessage(e.code)));
+    } catch (_) {
+      await _rollbackAnonymousSignIn();
+      return const Failure<void>(
+        AppException('Could not start guest access. Check your internet.'),
+      );
+    }
+  }
+
+  Future<void> _rollbackAnonymousSignIn() async {
+    if (_service.currentUserIsAnonymous) {
+      try {
+        await _service.signOut();
+      } catch (_) {}
+    }
+  }
+
+  Future<Result<void>> signUp(
+    String name,
+    String email,
+    String password,
+  ) async {
+    try {
+      final upgradingGuest = _service.currentUserIsAnonymous;
       final cred = await _service.signUp(email, password);
       await _service.setAuthName(name);
-      await _service.createProfile(cred.user!.uid, name, email);
+      await _service.createProfile(
+        cred.user!.uid,
+        name,
+        email,
+        preserveCreatedAt: upgradingGuest,
+      );
       return const Ok<void>(null);
     } on FirebaseAuthException catch (e) {
       return Failure<void>(AppException(_message(e.code)));
     } catch (_) {
-      return const Failure<void>(AppException('Something went wrong. Try again.'));
+      return const Failure<void>(
+        AppException('Something went wrong. Try again.'),
+      );
     }
   }
 
   Future<void> signOut() => _service.signOut();
 
   String _message(String code) => switch (code) {
-        'invalid-credential' ||
-        'wrong-password' ||
-        'user-not-found' =>
-          'Wrong email or password.',
-        'email-already-in-use' => 'This email already has an account.',
-        'weak-password' => 'Use at least 6 characters for the password.',
-        'invalid-email' => 'That email does not look right.',
-        'network-request-failed' => 'No internet connection.',
-        _ => 'Something went wrong. Try again.',
-      };
+    'invalid-credential' ||
+    'wrong-password' ||
+    'user-not-found' => 'Wrong email or password.',
+    'email-already-in-use' => 'This email already has an account.',
+    'credential-already-in-use' => 'This email already has an account. Your guest ticket is still safe. Finish your queue, then log in to that account.',
+    'weak-password' => 'Use at least 6 characters for the password.',
+    'invalid-email' => 'That email does not look right.',
+    'network-request-failed' => 'No internet connection.',
+    _ => 'Something went wrong. Try again.',
+  };
+
+  String _anonymousMessage(String code) => switch (code) {
+    'operation-not-allowed' => 'Guest access is not enabled yet. Ask the developer to enable Anonymous sign-in in Firebase.',
+    'network-request-failed' => 'No internet connection.',
+    'too-many-requests' =>
+      'Guest access is temporarily unavailable. Try again later.',
+    _ => 'Could not start guest access. Try again.',
+  };
 }

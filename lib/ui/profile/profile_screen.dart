@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../data/models/app_user.dart';
 import '../../domain/photo_rules.dart';
 import '../auth/auth_view_model.dart';
+import '../auth/sign_up_screen.dart';
 import '../history/history_screen.dart';
 import '../shared/appearance_view_model.dart';
 import '../shared/language_menu_button.dart';
@@ -152,6 +153,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _switchGuestToExistingAccount(AppUser user) async {
+    final strings = AppStrings.of(context);
+    if (user.activeTicketId != null) {
+      _showMessage(
+        strings.text('Finish your guest queue before switching accounts.'),
+      );
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(strings.text('Switch accounts?')),
+        content: Text(
+          strings.text(
+            'Your guest queue history will stay on this guest profile and will not transfer.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(strings.text('Cancel')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(strings.text('Log in')),
+          ),
+        ],
+      ),
+    );
+    if (mounted && confirmed == true) {
+      await context.read<AuthViewModel>().signOut();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthViewModel>();
@@ -252,7 +287,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       ),
                                     ),
                                     Text(
-                                      user?.email ?? '',
+                                      user?.isAnonymous == true
+                                          ? strings.text('Guest access')
+                                          : user?.email ?? '',
                                       style: TextStyle(
                                         color: context.queueLessColors.muted,
                                       ),
@@ -307,6 +344,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ],
                       ),
                     ),
+                    if (user?.isAnonymous == true) ...[
+                      const SizedBox(height: 12),
+                      _MenuRow(
+                        icon: Icons.person_add_alt_1_outlined,
+                        title: strings.text('Create an account'),
+                        subtitle: strings.text(
+                          'Link an email and password to keep access to this profile.',
+                        ),
+                        onTap: () => _open(context, const SignUpScreen()),
+                      ),
+                      _MenuRow(
+                        icon: Icons.login,
+                        title: strings.text('Log in to an existing account'),
+                        subtitle: strings.text(
+                          'Guest queue history will not transfer.',
+                        ),
+                        onTap: () => _switchGuestToExistingAccount(user!),
+                      ),
+                    ],
                     const SizedBox(height: 16),
                     Card(
                       color: context.queueLessColors.surfaceRaised,
@@ -355,7 +411,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       subtitle: strings.text('Rate QueueLess'),
                       onTap: () => _open(context, const FeedbackScreen()),
                     ),
-                    if (user?.role == UserRole.user)
+                    if (user?.role == UserRole.user &&
+                        user?.isAnonymous != true)
                       _MenuRow(
                         icon: Icons.delete_outline,
                         title: strings.text('Delete account'),
@@ -368,13 +425,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               const SizedBox(height: 8),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
+              if (user?.isAnonymous != true)
+                OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(56),
+                  ),
+                  onPressed: auth.signOut,
+                  child: Text(strings.text('Log out')),
                 ),
-                onPressed: auth.signOut,
-                child: Text(strings.text('Log out')),
-              ),
             ],
           ),
         ),
