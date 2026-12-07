@@ -6,7 +6,7 @@ class ProfileRules {
 
   static String? validateNickname(String value) {
     final nickname = value.trim();
-    if (nickname.isEmpty) return 'Enter a nickname.';
+    if (nickname.isEmpty) return 'Enter a name.';
     if (nickname.length > maxNicknameLength) {
       return 'Use 40 characters or fewer.';
     }

@@ -10,6 +10,7 @@ class AuthService {
   final FirebaseFirestore _db;
 
   bool get currentUserIsAnonymous => _auth.currentUser?.isAnonymous == true;
+  String? get currentUserId => _auth.currentUser?.uid;
 
   Stream<User?> authChanges() => _auth.userChanges();
 

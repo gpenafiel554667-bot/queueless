@@ -15,6 +15,7 @@ class AuthRepository {
     late final StreamController<AppUser?> ctrl;
     StreamSubscription<User?>? authSub;
     StreamSubscription<Map<String, dynamic>?>? profSub;
+    var authVersion = 0;
 
     AppUser fallback(User u) => AppUser(
       uid: u.uid,
@@ -28,12 +29,15 @@ class AuthRepository {
     ctrl = StreamController<AppUser?>(
       onListen: () {
         authSub = _service.authChanges().listen((u) async {
+          final version = ++authVersion;
           await profSub?.cancel();
           profSub = null;
+          if (version != authVersion) return;
           if (u == null) {
             ctrl.add(null);
             return;
           }
+          if (_service.currentUserId != u.uid) return;
           try {
             await _service.ensureProfile(
               u.uid,
@@ -41,23 +45,37 @@ class AuthRepository {
               u.email ?? '',
             );
           } catch (_) {}
+          if (version != authVersion || _service.currentUserId != u.uid) {
+            return;
+          }
           profSub = _service
               .watchProfile(u.uid)
               .listen(
-                (data) => ctrl.add(
-                  data != null
-                      ? AppUser.fromMap(u.uid, {
-                          ...data,
-                          'displayName':
-                              u.displayName?.trim().isNotEmpty == true
-                              ? u.displayName
-                              : data['displayName'],
-                          'profilePhotoUrl': u.photoURL,
-                          'isAnonymous': u.isAnonymous,
-                        })
-                      : fallback(u),
-                ),
-                onError: (_) => ctrl.add(fallback(u)),
+                (data) {
+                  if (version != authVersion ||
+                      _service.currentUserId != u.uid) {
+                    return;
+                  }
+                  ctrl.add(
+                    data != null
+                        ? AppUser.fromMap(u.uid, {
+                            ...data,
+                            'displayName':
+                                u.displayName?.trim().isNotEmpty == true
+                                ? u.displayName
+                                : data['displayName'],
+                            'profilePhotoUrl': u.photoURL,
+                            'isAnonymous': u.isAnonymous,
+                          })
+                        : fallback(u),
+                  );
+                },
+                onError: (_) {
+                  if (version == authVersion &&
+                      _service.currentUserId == u.uid) {
+                    ctrl.add(fallback(u));
+                  }
+                },
               );
         });
       },

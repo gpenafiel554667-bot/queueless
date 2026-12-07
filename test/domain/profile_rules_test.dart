@@ -8,7 +8,7 @@ void main() {
     });
 
     test('rejects a blank nickname', () {
-      expect(ProfileRules.validateNickname('   '), 'Enter a nickname.');
+      expect(ProfileRules.validateNickname('   '), 'Enter a name.');
     });
 
     test('rejects a nickname longer than 40 characters', () {

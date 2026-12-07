@@ -24,6 +24,10 @@ class AppStrings {
   final AppLanguage language;
 
   static const _filipino = <String, String>{
+    'Edit profile': 'I-edit ang profile',
+    'Name': 'Pangalan',
+    'Enter a name.': 'Maglagay ng pangalan.',
+    'Save changes': 'I-save ang mga pagbabago',
     'Continue as guest': 'Magpatuloy bilang bisita',
     'Your current queue will stay with this account.':
         'Mananatili sa account na ito ang kasalukuyan mong pila.',
@@ -406,6 +410,10 @@ class AppStrings {
   };
 
   static const _bisaya = <String, String>{
+    'Edit profile': 'Usba ang profile',
+    'Name': 'Ngalan',
+    'Enter a name.': 'Pagsulod og ngalan.',
+    'Save changes': 'I-save ang mga kausaban',
     'Continue as guest': 'Padayon isip bisita',
     'Your current queue will stay with this account.':
         'Magpabilin sa kini nga account ang imong kasamtangang linya.',

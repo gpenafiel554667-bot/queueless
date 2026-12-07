@@ -59,11 +59,12 @@ class _HomeView extends StatelessWidget {
                       ),
                     ),
                   ),
-                  IconButton(
-                    tooltip: strings.text('Log out'),
-                    onPressed: auth.signOut,
-                    icon: Icon(Icons.logout),
-                  ),
+                  if (auth.user?.isAnonymous != true)
+                    IconButton(
+                      tooltip: strings.text('Log out'),
+                      onPressed: auth.signOut,
+                      icon: Icon(Icons.logout),
+                    ),
                 ],
               ),
               const SizedBox(height: 16),

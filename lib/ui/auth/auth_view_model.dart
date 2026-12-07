@@ -39,7 +39,12 @@ class AuthViewModel extends ChangeNotifier {
   );
   late final continueAsGuest = Command0<void>(_repo.signInAnonymously);
 
-  Future<void> signOut() => _repo.signOut();
+  Future<void> signOut() async {
+    await _repo.signOut();
+    _user = null;
+    _ready = true;
+    notifyListeners();
+  }
 
   @override
   void dispose() {
