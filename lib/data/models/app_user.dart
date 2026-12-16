@@ -11,6 +11,7 @@ class AppUser {
     this.profilePhotoUrl,
     this.isAnonymous = false,
     this.activeTicketId,
+    this.businessApplicationStatus,
   });
 
   final String uid, email, displayName;
@@ -19,6 +20,7 @@ class AppUser {
   final String? profilePhotoUrl;
   final bool isAnonymous;
   final String? activeTicketId;
+  final String? businessApplicationStatus;
 
   /// Alert me when this many people (or fewer) are ahead of me.
   final int alertAhead;
@@ -39,5 +41,6 @@ class AppUser {
     profilePhotoUrl: m['profilePhotoUrl'] as String?,
     isAnonymous: m['isAnonymous'] == true,
     activeTicketId: m['activeTicketId'] as String?,
+    businessApplicationStatus: m['businessApplicationStatus'] as String?,
   );
 }

@@ -5,19 +5,23 @@ import '../../core/command.dart';
 import '../../core/result.dart';
 import '../../data/models/app_alert.dart';
 import '../../data/repositories/account_repository.dart';
+import '../../data/repositories/push_notification_repository.dart';
 import '../queue/my_queue_view_model.dart';
 
 class AlertsViewModel extends ChangeNotifier {
   AlertsViewModel({
     required MyQueueViewModel queue,
     required AccountRepository account,
+    required PushNotificationRepository pushNotifications,
     required String uid,
     required int initialAhead,
   })  : _queue = queue,
         _account = account,
+        _pushNotifications = pushNotifications,
         _uid = uid,
         _ahead = initialAhead {
     setAhead = Command1<void, int>(_setAhead);
+    enablePhoneNotifications = Command0<void>(_pushNotifications.enable);
     _sub = _queue.alerts.listen((a) {
       _items.insert(0, a);
       _fresh.add(a);
@@ -28,8 +32,10 @@ class AlertsViewModel extends ChangeNotifier {
 
   final MyQueueViewModel _queue;
   final AccountRepository _account;
+  final PushNotificationRepository _pushNotifications;
   final String _uid;
   late final Command1<void, int> setAhead;
+  late final Command0<void> enablePhoneNotifications;
   final _fresh = StreamController<AppAlert>.broadcast();
   final List<AppAlert> _items = [];
   StreamSubscription<AppAlert>? _sub;
@@ -60,6 +66,7 @@ class AlertsViewModel extends ChangeNotifier {
     _sub?.cancel();
     _fresh.close();
     setAhead.dispose();
+    enablePhoneNotifications.dispose();
     super.dispose();
   }
 }

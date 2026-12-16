@@ -10,6 +10,7 @@ import '../../data/models/app_alert.dart';
 import '../../data/repositories/account_repository.dart';
 import '../../data/repositories/place_repository.dart';
 import '../../data/repositories/queue_repository.dart';
+import '../../data/repositories/push_notification_repository.dart';
 import '../alerts/alerts_screen.dart';
 import '../alerts/alerts_view_model.dart';
 import '../auth/auth_view_model.dart';
@@ -39,6 +40,7 @@ class UserShell extends StatelessWidget {
           create: (c) => AlertsViewModel(
             queue: c.read<MyQueueViewModel>(),
             account: c.read<AccountRepository>(),
+            pushNotifications: c.read<PushNotificationRepository>(),
             uid: user?.uid ?? '',
             initialAhead: user?.alertAhead ?? 2,
           ),

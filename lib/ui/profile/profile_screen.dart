@@ -6,6 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../data/models/app_user.dart';
 import '../../domain/photo_rules.dart';
 import '../auth/auth_view_model.dart';
+import '../auth/business_application_screen.dart';
 import '../auth/sign_up_screen.dart';
 import 'edit_profile_screen.dart';
 import '../history/history_screen.dart';
@@ -203,6 +204,48 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           'Guest queue history will not transfer.',
                         ),
                         onTap: () => _switchGuestToExistingAccount(user!),
+                      ),
+                    ],
+                    if (user?.role == UserRole.user &&
+                        user?.isAnonymous != true &&
+                        user?.businessApplicationStatus == 'pending') ...[
+                      const SizedBox(height: 12),
+                      Card(
+                        color: context.queueLessColors.surfaceRaised,
+                        child: ListTile(
+                          leading: const Icon(Icons.hourglass_top),
+                          title: Text(
+                            strings.text('Business application pending'),
+                          ),
+                          subtitle: Text(
+                            strings.text(
+                              'The super admin is reviewing your business details.',
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (user?.role == UserRole.user &&
+                        user?.isAnonymous != true &&
+                        user?.businessApplicationStatus != 'pending' &&
+                        user?.businessApplicationStatus != 'approved') ...[
+                      const SizedBox(height: 12),
+                      _MenuRow(
+                        icon: user?.businessApplicationStatus == 'rejected'
+                            ? Icons.edit_note
+                            : Icons.storefront_outlined,
+                        title: strings.text(
+                          user?.businessApplicationStatus == 'rejected'
+                              ? 'Update business application'
+                              : 'Apply to manage a business',
+                        ),
+                        subtitle: strings.text(
+                          user?.businessApplicationStatus == 'rejected'
+                              ? 'Review the details and submit again.'
+                              : 'Submit your business details for super admin review.',
+                        ),
+                        onTap: () =>
+                            _open(context, const BusinessApplicationScreen()),
                       ),
                     ],
                     const SizedBox(height: 16),

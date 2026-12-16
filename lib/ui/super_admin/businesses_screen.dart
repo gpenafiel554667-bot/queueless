@@ -15,8 +15,15 @@ import 'super_admin_view_model.dart';
 import 'business_type_picker.dart';
 import '../shared/place_photos_screen.dart';
 
-class BusinessesScreen extends StatelessWidget {
+class BusinessesScreen extends StatefulWidget {
   const BusinessesScreen({super.key});
+
+  @override
+  State<BusinessesScreen> createState() => _BusinessesScreenState();
+}
+
+class _BusinessesScreenState extends State<BusinessesScreen> {
+  bool _showApplications = false;
 
   Future<void> _edit(
     BuildContext context,
@@ -53,6 +60,32 @@ class BusinessesScreen extends StatelessWidget {
     if (context.mounted) toastFailure(context, vm.setSuspended.result);
   }
 
+  Future<void> _review(
+    BuildContext context,
+    SuperAdminViewModel vm,
+    String uid,
+    bool approve,
+  ) async {
+    final strings = AppStrings.of(context);
+    final confirmed = await confirmDialog(
+      context,
+      title: strings.text(
+        approve ? 'Approve this business?' : 'Reject this application?',
+      ),
+      message: strings.text(
+        approve
+            ? 'Approval creates the business place and gives this account admin access.'
+            : 'The applicant will not get admin access and can submit updated details later.',
+      ),
+      action: strings.text(approve ? 'Approve' : 'Reject'),
+    );
+    if (!confirmed || !context.mounted) return;
+    await vm.reviewBusinessApplication.execute((uid, approve));
+    if (context.mounted) {
+      toastFailure(context, vm.reviewBusinessApplication.result);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<SuperAdminViewModel>();
@@ -60,7 +93,74 @@ class BusinessesScreen extends StatelessWidget {
     final strings = AppStrings.of(context);
 
     Widget body;
-    if (vm.loading) {
+    if (_showApplications && vm.applicationsLoading) {
+      body = const Center(child: CircularProgressIndicator());
+    } else if (_showApplications && vm.applicationError != null) {
+      body = EmptyState(
+        title: strings.text('Something went wrong'),
+        message: vm.applicationError!,
+      );
+    } else if (_showApplications && vm.applications.isEmpty) {
+      body = EmptyState(
+        title: strings.text('No applications waiting'),
+        message: strings.text('New business applications will appear here.'),
+      );
+    } else if (_showApplications) {
+      body = ListView.separated(
+        itemCount: vm.applications.length,
+        separatorBuilder: (_, _) => const SizedBox(height: 12),
+        itemBuilder: (context, i) {
+          final application = vm.applications[i];
+          return Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: context.queueLessColors.surfaceRaised,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: context.queueLessColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  application.placeName,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text('${application.type} · ${application.address}'),
+                const SizedBox(height: 12),
+                Text('${strings.text('Owner')}: ${application.ownerName}'),
+                SelectableText(application.ownerEmail),
+                Text(
+                  '${strings.text('Contact')}: ${application.contactNumber}',
+                ),
+                if (application.publicPage.isNotEmpty)
+                  SelectableText(application.publicPage),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  children: [
+                    OutlinedButton(
+                      onPressed: () =>
+                          _review(context, vm, application.uid, false),
+                      child: Text(strings.text('Reject')),
+                    ),
+                    FilledButton(
+                      onPressed: () =>
+                          _review(context, vm, application.uid, true),
+                      child: Text(strings.text('Approve business')),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    } else if (vm.loading) {
       body = const Center(child: CircularProgressIndicator());
     } else if (vm.error != null) {
       body = EmptyState(
@@ -221,6 +321,26 @@ class BusinessesScreen extends StatelessWidget {
                     icon: Icon(Icons.logout),
                   ),
                 ],
+              ),
+              const SizedBox(height: 16),
+              SegmentedButton<bool>(
+                segments: [
+                  ButtonSegment(
+                    value: false,
+                    label: Text(strings.text('Businesses')),
+                    icon: const Icon(Icons.storefront_outlined),
+                  ),
+                  ButtonSegment(
+                    value: true,
+                    label: Text(
+                      '${strings.text('Applications')} (${vm.applications.length})',
+                    ),
+                    icon: const Icon(Icons.assignment_outlined),
+                  ),
+                ],
+                selected: {_showApplications},
+                onSelectionChanged: (value) =>
+                    setState(() => _showApplications = value.first),
               ),
               const SizedBox(height: 16),
               Expanded(child: body),

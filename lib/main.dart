@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -40,10 +41,20 @@ import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 
 import 'data/repositories/photo_repository.dart';
 import 'data/services/photo_service.dart';
+import 'data/repositories/business_application_repository.dart';
+import 'data/services/business_application_service.dart';
+import 'ui/auth/business_application_view_model.dart';
+import 'data/repositories/push_notification_repository.dart';
+import 'data/services/push_notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  if (!kIsWeb) {
+    FirebaseMessaging.onBackgroundMessage(
+      queueLessBackgroundMessageHandler,
+    );
+  }
 
   if (!kIsWeb) {
     await FirebaseAppCheck.instance.activate(
@@ -64,13 +75,21 @@ Future<void> main() async {
   final reportRepo = ReportRepository(ReportService());
   final settingsRepo = SettingsRepository(SettingsService());
   final photoRepo = PhotoRepository(PhotoService());
+  final businessApplicationRepo = BusinessApplicationRepository(
+    BusinessApplicationService(),
+  );
+  final pushNotificationRepo = PushNotificationRepository(
+    PushNotificationService(),
+  );
   runApp(
     MultiProvider(
       providers: [
         Provider<PlaceRepository>.value(value: placeRepo),
         Provider<QueueRepository>.value(value: queueRepo),
         Provider<AdminRepository>.value(value: adminRepo),
-        ChangeNotifierProvider(create: (_) => AuthViewModel(authRepo)),
+        ChangeNotifierProvider(
+          create: (_) => AuthViewModel(authRepo, push: pushNotificationRepo),
+        ),
         ChangeNotifierProvider(create: (_) => UserTabState()),
         Provider<SuperAdminRepository>.value(value: superAdminRepo),
         Provider<AccountRepository>.value(value: accountRepo),
@@ -90,6 +109,13 @@ Future<void> main() async {
           create: (_) => AppearanceViewModel(settingsRepo),
         ),
         Provider<PhotoRepository>.value(value: photoRepo),
+        Provider<BusinessApplicationRepository>.value(
+          value: businessApplicationRepo,
+        ),
+        Provider<PushNotificationRepository>.value(value: pushNotificationRepo),
+        ChangeNotifierProvider(
+          create: (_) => BusinessApplicationViewModel(businessApplicationRepo),
+        ),
       ],
       child: const QueueLessApp(),
     ),

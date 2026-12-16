@@ -1,0 +1,305 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function myDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function placeData(placeId) {
+      return get(/databases/$(database)/documents/places/$(placeId)).data;
+    }
+
+    function isSuperAdmin() {
+      return signedIn() && myDoc().get('role', 'user') == 'superadmin';
+    }
+
+    // An owner manages only their own places, and not a suspended one.
+    function managesPlace(placeId) {
+      return signedIn() && myDoc().get('role', 'user') == 'admin'
+        && placeId in myDoc().get('placeIds', [])
+        && !placeData(placeId).get('suspended', false);
+    }
+
+    // Customers may only move a place's counters in small, expected steps.
+    function validCounterChange() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return changed.hasOnly(['lastSeq', 'waitingCount', 'statsDate', 'todayCount', 'currentTicketId'])
+        && (!changed.hasAny(['lastSeq']) ||
+            request.resource.data.lastSeq == resource.data.lastSeq + 1)
+        && (!changed.hasAny(['waitingCount']) ||
+            (request.resource.data.waitingCount - resource.data.waitingCount) in [-1, 1])
+        && (!changed.hasAny(['todayCount']) ||
+            request.resource.data.todayCount == 1 ||
+            request.resource.data.todayCount == resource.data.get('todayCount', 0) + 1)
+        && (!changed.hasAny(['currentTicketId']) ||
+            !('currentTicketId' in request.resource.data));
+    }
+
+    // One photo address: only your own Cloudinary account is accepted.
+    function validCloudinaryPhoto(url) {
+      return url is string
+        && url.size() < 500
+        && url.matches('^https://res[.]cloudinary[.]com/fmwhuxl7/image/upload/[^ ]+$');
+    }
+
+    // At most four photos, and every one must be a valid Cloudinary address.
+    function validPlacePhotos(urls) {
+      return urls is list
+        && urls.size() <= 4
+        && (urls.size() < 1 || validCloudinaryPhoto(urls[0]))
+        && (urls.size() < 2 || validCloudinaryPhoto(urls[1]))
+        && (urls.size() < 3 || validCloudinaryPhoto(urls[2]))
+        && (urls.size() < 4 || validCloudinaryPhoto(urls[3]));
+    }
+
+    // Owners may change only their own settings, counters, and photos.
+    function ownerPlaceChange() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return changed.hasOnly([
+          'isOpen', 'serviceMinutes', 'maxQueue', 'priorityEnabled',
+          'nowServing', 'currentTicketId', 'waitingCount',
+          'serveDate', 'servedToday', 'skippedToday',
+          'waitTotal', 'waitSamples', 'serviceTotal', 'serviceSamples',
+          'photoUrls'
+        ])
+        && (!changed.hasAny(['photoUrls'])
+            || validPlacePhotos(request.resource.data.photoUrls))
+        && (!changed.hasAny(['serviceMinutes']) ||
+            (request.resource.data.serviceMinutes is int
+              && request.resource.data.serviceMinutes >= 1
+              && request.resource.data.serviceMinutes <= 120))
+        && (!changed.hasAny(['maxQueue']) ||
+            (request.resource.data.maxQueue is int
+              && request.resource.data.maxQueue >= 0
+              && request.resource.data.maxQueue <= 500));
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isSuperAdmin());
+
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'user'
+        && !('businessApplicationStatus' in request.resource.data);
+      allow create: if isSuperAdmin() && request.resource.data.role == 'admin';
+
+      // Nobody can change their own role or places.
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.get('role', 'user') == resource.data.get('role', 'user')
+        && request.resource.data.get('placeIds', []) == resource.data.get('placeIds', [])
+        // Application status: unchanged, or set to pending together with a
+        // real pending application. Only the super admin approves/rejects.
+        && (request.resource.data.get('businessApplicationStatus', '') ==
+              resource.data.get('businessApplicationStatus', '')
+            || (request.resource.data.get('businessApplicationStatus', '') == 'pending'
+              && getAfter(/databases/$(database)/documents/businessApplications/$(uid))
+                   .data.status == 'pending'));
+      allow update: if isSuperAdmin();
+
+      // Only customers can delete their own profile.
+      allow delete: if signedIn() && request.auth.uid == uid
+        && resource.data.get('role', 'user') == 'user';
+    }
+
+    match /places/{placeId} {
+      allow read: if signedIn();
+      allow create, delete: if isSuperAdmin();
+      allow update: if isSuperAdmin()
+        || (managesPlace(placeId) && ownerPlaceChange())
+        || (signedIn() && validCounterChange());
+    }
+
+    // PRIVATE tickets: only the customer who owns the ticket and the admin
+    // of that place can read it. Other customers cannot.
+    match /queues/{ticketId} {
+      allow get: if signedIn() && (resource == null
+        || resource.data.userId == request.auth.uid
+        || managesPlace(resource.data.placeId));
+
+      allow list: if signedIn()
+        && (resource.data.userId == request.auth.uid
+            || managesPlace(resource.data.placeId));
+
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'waiting'
+        && request.resource.data.keys().hasOnly(
+             ['placeId', 'placeName', 'userId', 'seq', 'ticketNo', 'status', 'priority', 'joinedAt'])
+        && request.resource.data.priority is bool
+        && (request.resource.data.priority == false
+            || placeData(request.resource.data.placeId).get('priorityEnabled', true))
+        && placeData(request.resource.data.placeId).get('isOpen', false) == true
+        && !placeData(request.resource.data.placeId).get('suspended', false)
+        && request.resource.data.seq ==
+             getAfter(/databases/$(database)/documents/places/$(request.resource.data.placeId)).data.lastSeq
+        && (getAfter(/databases/$(database)/documents/places/$(request.resource.data.placeId)).data.get('maxQueue', 0) == 0
+            || getAfter(/databases/$(database)/documents/places/$(request.resource.data.placeId)).data.waitingCount
+               <= getAfter(/databases/$(database)/documents/places/$(request.resource.data.placeId)).data.get('maxQueue', 0));
+
+      allow update: if (managesPlace(resource.data.placeId)
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'calledAt', 'finishedAt', 'leftBy']))
+        || (signedIn()
+          && resource.data.userId == request.auth.uid
+          && resource.data.status in ['waiting', 'called']
+          && request.resource.data.status == 'removed'
+          && request.resource.data.leftBy == 'user'
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'leftBy', 'finishedAt']));
+
+      allow delete: if false;
+    }
+
+    // PUBLIC line records: only the place, the order, the priority flag, and
+    // the status. No account ID and no ticket number. Customers read these to
+    // count the people ahead of them.
+    match /lines/{lineId} {
+      allow read: if signedIn();
+
+      // Created together with the matching private ticket, by its owner.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['placeId', 'seq', 'priority', 'status'])
+        && request.resource.data.status == 'waiting'
+        && request.resource.data.priority is bool
+        && request.resource.data.seq is int
+        && getAfter(/databases/$(database)/documents/queues/$(lineId)).data.userId == request.auth.uid
+        && getAfter(/databases/$(database)/documents/queues/$(lineId)).data.placeId == request.resource.data.placeId
+        && getAfter(/databases/$(database)/documents/queues/$(lineId)).data.seq == request.resource.data.seq
+        && getAfter(/databases/$(database)/documents/queues/$(lineId)).data.priority == request.resource.data.priority;
+
+      // The admin of the place changes the status. The owner can only leave.
+      allow update: if (managesPlace(resource.data.placeId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+          && request.resource.data.status in ['called', 'done', 'skipped', 'removed'])
+        || (signedIn()
+          && get(/databases/$(database)/documents/queues/$(lineId)).data.userId == request.auth.uid
+          && resource.data.status in ['waiting', 'called']
+          && request.resource.data.status == 'removed'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']));
+
+      allow delete: if false;
+    }
+
+    // Problem reports: a person creates and reads only their own.
+    // The super admin reads all of them and changes only the status.
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(
+             ['userId', 'userEmail', 'role', 'category', 'message', 'status', 'createdAt'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.userEmail == request.auth.token.email.lower()
+        && request.resource.data.role == myDoc().get('role', 'user')
+        && request.resource.data.status == 'sent'
+        && request.resource.data.category in
+             ['wrong_number', 'no_alert', 'app_problem', 'business', 'other']
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 5
+        && request.resource.data.message.size() <= 1000
+        && request.resource.data.createdAt == request.time;
+
+      allow read: if signedIn()
+        && (resource.data.userId == request.auth.uid || isSuperAdmin());
+
+      allow update: if isSuperAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['sent', 'in_review', 'fixed'];
+
+      allow delete: if false;
+    }
+
+    // Feedback: anyone signed in can send it, only the super admin reads it.
+    match /feedback/{feedbackId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(
+             ['userId', 'role', 'rating', 'message', 'createdAt'])
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.role == myDoc().get('role', 'user')
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.message is string
+        && request.resource.data.message.size() <= 1000
+        && request.resource.data.createdAt == request.time;
+
+      allow read: if isSuperAdmin();
+      allow update, delete: if false;
+    }
+
+    // Business applications contain owner contact details and are private to
+    // the applicant and super admin. Only a super admin can approve/reject.
+    match /businessApplications/{uid} {
+      function validApplication(data) {
+        return data.keys().hasOnly([
+            'ownerUid', 'ownerName', 'ownerEmail', 'contactNumber',
+            'placeName', 'address', 'type', 'publicPage', 'status',
+            'submittedAt', 'termsAcceptedAt', 'termsVersion',
+            'reviewedBy', 'reviewedAt', 'reviewNote', 'placeId'
+          ])
+          && data.ownerUid == uid
+          && data.ownerName is string
+          && data.ownerName.size() >= 2
+          && data.ownerName.size() <= 80
+          && data.ownerEmail == request.auth.token.email.lower()
+          && data.contactNumber is string
+          && data.contactNumber.size() >= 7
+          && data.contactNumber.size() <= 20
+          && data.placeName is string
+          && data.placeName.size() >= 2
+          && data.placeName.size() <= 100
+          && data.address is string
+          && data.address.size() >= 5
+          && data.address.size() <= 200
+          && data.type is string
+          && data.type.size() >= 1
+          && data.type.size() <= 30
+          && data.publicPage is string
+          && data.publicPage.size() <= 300
+          && (data.publicPage == '' || data.publicPage.matches('^https://[^ ]+$'))
+          && data.termsVersion is string
+          && data.termsVersion.size() > 0;
+      }
+
+      allow read: if signedIn() && (request.auth.uid == uid || isSuperAdmin());
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && myDoc().get('role', 'user') == 'user'
+        && request.resource.data.status == 'pending'
+        && validApplication(request.resource.data)
+        && request.resource.data.submittedAt == request.time
+        && request.resource.data.termsAcceptedAt == request.time;
+
+      allow update: if (
+          signedIn()
+          && request.auth.uid == uid
+          && resource.data.status == 'rejected'
+          && request.resource.data.status == 'pending'
+          && validApplication(request.resource.data)
+          && request.resource.data.submittedAt == request.time
+          && request.resource.data.termsAcceptedAt == request.time
+          && !('reviewedBy' in request.resource.data)
+          && !('reviewedAt' in request.resource.data)
+          && !('reviewNote' in request.resource.data)
+          && !('placeId' in request.resource.data)
+        ) || (
+          isSuperAdmin()
+          && resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['status', 'placeId', 'reviewedBy', 'reviewedAt'])
+          && request.resource.data.status in ['approved', 'rejected']
+          && request.resource.data.reviewedBy == request.auth.uid
+          && request.resource.data.reviewedAt == request.time
+          && (request.resource.data.status == 'approved'
+              ? request.resource.data.placeId is string
+              : !('placeId' in request.resource.data))
+        );
+
+      allow delete: if isSuperAdmin();
+    }
+  }
+}

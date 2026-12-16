@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_strings.dart';
+import '../../core/result.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_widgets.dart';
 import '../../core/widgets/empty_state.dart';
@@ -97,9 +98,43 @@ class AlertsScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
-              HintLine(
-                strings.text(
-                  'Alerts show while the app is open. Alerts when the app is closed are planned.',
+              ListenableBuilder(
+                listenable: vm.enablePhoneNotifications,
+                builder: (context, _) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: vm.enablePhoneNotifications.running
+                          ? null
+                          : () async {
+                              await vm.enablePhoneNotifications.execute();
+                              if (!context.mounted) return;
+                              final result = vm.enablePhoneNotifications.result;
+                              if (result is Failure<void>) {
+                                toastFailure(context, result);
+                              } else {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(strings.text(
+                                      'Phone notifications are enabled for queue updates.',
+                                    )),
+                                  ),
+                                );
+                              }
+                            },
+                      icon: vm.enablePhoneNotifications.running
+                          ? const SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.notifications_active_outlined),
+                      label: Text(strings.text('Enable phone notifications')),
+                    ),
+                    const SizedBox(height: 8),
+                    HintLine(strings.text(
+                      'Allow notifications on this phone to receive queue updates while QueueLess is in the background.',
+                    )),
+                  ],
                 ),
               ),
               const SizedBox(height: 16),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/app_info.dart';
 import '../../core/app_strings.dart';
 import '../../core/result.dart';
 import '../../core/theme/app_theme.dart';
@@ -209,14 +208,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                         ),
                         const SizedBox(height: 8),
                         HintLine(
-                          strings
-                              .text(
-                                'This is for customers. Business owners: contact the developer ({contact}).',
-                              )
-                              .replaceAll(
-                                '{contact}',
-                                AppInfo.developerContact,
-                              ),
+                          strings.text(
+                            'Business owner? Create this account, then apply from Profile & Settings.',
+                          ),
                         ),
                       ],
                     ),

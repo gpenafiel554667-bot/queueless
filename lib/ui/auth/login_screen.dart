@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/app_info.dart';
 import '../../core/app_strings.dart';
 import '../../core/result.dart';
 import '../../core/theme/app_theme.dart';
@@ -170,14 +169,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         const GuestAccessButton(),
                         const SizedBox(height: 24),
                         HintLine(
-                          strings
-                              .text(
-                                'Business owner? Contact the QueueLess developer ({contact}) to get a business account.',
-                              )
-                              .replaceAll(
-                                '{contact}',
-                                AppInfo.developerContact,
-                              ),
+                          strings.text(
+                            'Business owner? Create an account, then apply from Profile & Settings.',
+                          ),
                         ),
                       ],
                     ),
